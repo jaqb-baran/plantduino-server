@@ -1,0 +1,6 @@
+applicationType: default
+defaultPackage: pl.baran
+testFramework: junit
+sourceLanguage: java
+buildTool: maven
+features: [ app-name, data, data-jdbc, flyway, gitignore, http-client-test, java, java-application, jdbc-hikari, junit, logback, maven, maven-enforcer-plugin, micronaut-aot, micronaut-http-validation, micronaut-processing-compiler-args, mockito, netty-server, postgres, properties, readme, security, security-jwt, security-processor, serialization-jackson, static-resources, test-resources, validation ]
