@@ -1,37 +1,23 @@
 package pl.baran.domain;
 
-import io.micronaut.data.annotation.MappedEntity;
+import io.micronaut.core.annotation.Nullable;
+import io.micronaut.data.annotation.*;
 
 import java.time.Instant;
 
-@MappedEntity
-public class DeviceEntity {
+@MappedEntity("devices")
+public record DeviceEntity(
+        @Nullable @Id @GeneratedValue(GeneratedValue.Type.AUTO)
+        Long id,
 
-    private String deviceId;
+        @MappedProperty("device_key")
+        String deviceKey,
 
-    private Instant registeredAt;
+        @Nullable @DateCreated @MappedProperty("registered_at")
+        Instant registeredAt
+) {
 
-    public DeviceEntity(){
-
-    }
-
-    public DeviceEntity(String deviceId) {
-        this.deviceId = deviceId;
-    }
-
-    public String getDeviceId() {
-        return deviceId;
-    }
-
-    public void setDeviceId(String deviceId) {
-        this.deviceId = deviceId;
-    }
-
-    public Instant getRegisteredAt() {
-        return registeredAt;
-    }
-
-    public void setRegisteredAt(Instant registeredAt) {
-        this.registeredAt = registeredAt;
+    public DeviceEntity(String deviceKey) {
+        this(null, deviceKey, null);
     }
 }

@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import pl.baran.domain.SensorRegistration;
+import pl.baran.domain.SensorRegistrationDto;
 import pl.baran.dto.DeviceRegistrationRequest;
 import pl.baran.dto.SensorRegistrationRequest;
 import pl.baran.service.DeviceService;
@@ -53,6 +53,6 @@ class DeviceControllerTest {
         deviceController.register(registrationRequest);
 
         verify(deviceService).registerDevice("device-1",
-                List.of(new SensorRegistration("moisture_plant_1", "moisture")));
+                List.of(new SensorRegistrationDto("moisture_plant_1", "moisture")));
     }
 }

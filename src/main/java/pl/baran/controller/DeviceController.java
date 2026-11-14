@@ -5,7 +5,7 @@ import io.micronaut.http.annotation.Controller;
 import io.micronaut.http.annotation.Post;
 import io.micronaut.validation.Validated;
 import jakarta.validation.Valid;
-import pl.baran.domain.SensorRegistration;
+import pl.baran.domain.SensorRegistrationDto;
 import pl.baran.dto.DeviceRegistrationRequest;
 import pl.baran.service.DeviceService;
 
@@ -23,7 +23,7 @@ public class DeviceController {
     public void register(@Body @Valid DeviceRegistrationRequest request) {
         deviceService.registerDevice(request.getDeviceId(), request.getSensors()
                 .stream()
-                .map(sensor -> new SensorRegistration(sensor.getSensorId(), sensor.getSensorType()))
+                .map(sensor -> new SensorRegistrationDto(sensor.getSensorId(), sensor.getSensorType()))
                 .toList());
     }
 }

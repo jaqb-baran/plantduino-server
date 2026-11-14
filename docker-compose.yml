@@ -1,0 +1,10 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: plantduino-db
+    environment:
+      POSTGRES_DB: plantduino
+      POSTGRES_USER: plantduino
+      POSTGRES_PASSWORD: plantduino
+    ports:
+      - "5432:5432"

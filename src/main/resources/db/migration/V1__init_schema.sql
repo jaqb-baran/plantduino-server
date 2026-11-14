@@ -1,13 +1,15 @@
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
 CREATE TABLE devices(
-    device_id VARCHAR(255) PRIMARY KEY,
+    id BIGSERIAL PRIMARY KEY,
+    device_key VARCHAR(255),
     registered_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE TABLE sensors(
     id BIGSERIAL PRIMARY KEY,
-    device_id VARCHAR(255) NOT NULL REFERENCES devices(device_id),
+    sensor_key VARCHAR(255),
+    device_id BIGINT NOT NULL REFERENCES devices(id),
     sensor_type VARCHAR(255) NOT NULL,
     first_seen_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -16,6 +18,7 @@ CREATE INDEX idx_sensors_device_id ON sensors(device_id);
 
 CREATE TABLE plants(
     id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 

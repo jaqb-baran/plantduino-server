@@ -6,8 +6,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import pl.baran.domain.DeviceEntity;
 import pl.baran.domain.SensorEntity;
-import pl.baran.domain.SensorRegistration;
+import pl.baran.domain.SensorRegistrationDto;
 import pl.baran.repository.DeviceRepository;
 import pl.baran.repository.SensorRepository;
 
@@ -38,51 +39,80 @@ class DeviceServiceTest {
         deviceService = new DeviceService(deviceRepository, sensorRepository);
     }
 
-    @Test
-    void registerDevice_savesDeviceIdInRepository() {
-        String deviceId = "device-id";
+    private DeviceEntity stubDevice(String key) {
+        DeviceEntity device = new DeviceEntity(1L, key, null);
+        when(deviceRepository.findByDeviceKey(key)).thenReturn(Optional.of(device));
+        return device;
+    }
 
+    @Test
+    void registerDevice_whenAbsent_savesNewDevice_noSensors() {
+        //given
+        String deviceId = "device-id";
+        when(deviceRepository.findByDeviceKey(deviceId)).thenReturn(Optional.empty());
+        when(deviceRepository.save(any(DeviceEntity.class))).thenAnswer(arguments -> arguments.getArgument(0));
+
+        //when
         deviceService.registerDevice(deviceId);
 
-        verify(deviceRepository).registerIfAbsent(deviceId);
+        //then
+        ArgumentCaptor<DeviceEntity> captor = ArgumentCaptor.forClass(DeviceEntity.class);
+        verify(deviceRepository).save(captor.capture());
+        assertEquals(deviceId, captor.getValue().deviceKey());
         verify(sensorRepository, never()).save(any(SensorEntity.class));
     }
 
     @Test
-    void registerDevice_withNewSensors_savesEachSensorWithItsType() {
-        String deviceId = "device-id";
-        List<SensorRegistration> sensors = List.of(
-                new SensorRegistration("sensor-1", "soil_moisture"),
-                new SensorRegistration("sensor-2", "temperature")
-        );
-        when(sensorRepository.existsByDeviceIdAndSensorId(eq(deviceId), any())).thenReturn(false);
+    void registerDevice_whenPresent_doesNotSaveDevice() {
+        stubDevice("device-id");
 
+        deviceService.registerDevice("device-id");
+
+        verify(deviceRepository, never()).save(any(DeviceEntity.class));
+    }
+
+    @Test
+    void registerDevice_withNewSensors_savesEachSensorWithItsType() {
+        //given
+        String deviceId = "device-id";
+        DeviceEntity device = stubDevice(deviceId);
+        List<SensorRegistrationDto> sensors = List.of(
+                new SensorRegistrationDto("sensor-1", "soil_moisture"),
+                new SensorRegistrationDto("sensor-2", "temperature")
+        );
+        when(sensorRepository.findByDeviceAndSensorKey(eq(device), any())).thenReturn(Optional.empty());
+
+        //when
         deviceService.registerDevice(deviceId, sensors);
 
+        //then
         ArgumentCaptor<SensorEntity> captor = ArgumentCaptor.forClass(SensorEntity.class);
-        verify(deviceRepository).registerIfAbsent(deviceId);
         verify(sensorRepository, times(2)).save(captor.capture());
         List<SensorEntity> saved = captor.getAllValues();
-        assertEquals("sensor-1", saved.get(0).getSensorId());
-        assertEquals("soil_moisture", saved.get(0).getSensorType());
-        assertEquals("sensor-2", saved.get(1).getSensorId());
-        assertEquals("temperature", saved.get(1).getSensorType());
-        assertTrue(saved.stream().allMatch(s -> deviceId.equals(s.getDeviceId())));
+        assertEquals("sensor-1", saved.get(0).sensorKey());
+        assertEquals("soil_moisture", saved.get(0).sensorType());
+        assertEquals("sensor-2", saved.get(1).sensorKey());
+        assertEquals("temperature", saved.get(1).sensorType());
+        assertTrue(saved.stream().allMatch(s -> s.device() == device));
     }
 
     @Test
     void registerDevice_WhenSensorAlreadyExists_doesNotSaveButUpdatesIt() {
+        //given
         String deviceId = "device-id";
-        SensorEntity existing = new SensorEntity(deviceId, "sensor-1", "old_type");
-        existing.setId(5L);
-        when(sensorRepository.findByDeviceIdAndSensorId(deviceId, "sensor-1")).thenReturn(Optional.of(existing));
+        DeviceEntity device = stubDevice(deviceId);
+        SensorEntity existingSensor = new SensorEntity(5L, "sensor-1", device, "old_type", null);
 
-        deviceService.registerDevice(deviceId, List.of(new SensorRegistration("sensor-1", "new_type")));
+        when(sensorRepository.findByDeviceAndSensorKey(device, "sensor-1"))
+                .thenReturn(Optional.of(existingSensor));
 
+        //when
+        deviceService.registerDevice(deviceId, List.of(new SensorRegistrationDto("sensor-1", "new_type")));
+
+        //then
         ArgumentCaptor<SensorEntity> captor = ArgumentCaptor.forClass(SensorEntity.class);
-        verify(sensorRepository, times(1)).save(captor.capture());
-        assertSame(existing, captor.getValue());
-        assertEquals(5L, captor.getValue().getId());
-        assertEquals("new_type", captor.getValue().getSensorType());
+        verify(sensorRepository).save(captor.capture());
+        assertEquals(5L, captor.getValue().id());
+        assertEquals("new_type", captor.getValue().sensorType());
     }
 }

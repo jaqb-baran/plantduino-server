@@ -2,8 +2,9 @@ package pl.baran.service;
 
 import jakarta.inject.Singleton;
 import jakarta.transaction.Transactional;
+import pl.baran.domain.DeviceEntity;
 import pl.baran.domain.SensorEntity;
-import pl.baran.domain.SensorRegistration;
+import pl.baran.domain.SensorRegistrationDto;
 import pl.baran.repository.DeviceRepository;
 import pl.baran.repository.SensorRepository;
 
@@ -21,13 +22,15 @@ public class DeviceService {
     }
 
     @Transactional
-    public void registerDevice(String deviceId, List<SensorRegistration> sensors) {
-        deviceRepository.registerIfAbsent(deviceId);
-        for(SensorRegistration sensor : sensors) {
-            SensorEntity entity = sensorRepository.findByDeviceIdAndSensorId(deviceId, sensor.sensorId())
-                    .orElseGet(() -> new SensorEntity(deviceId, sensor.sensorId(), sensor.sensorType()));
-            entity.setSensorType(sensor.sensorType());
-            sensorRepository.save(entity);
+    public void registerDevice(String deviceId, List<SensorRegistrationDto> sensors) {
+        DeviceEntity deviceEntity = deviceRepository.findByDeviceKey(deviceId)
+                .orElseGet(() -> deviceRepository.save(new DeviceEntity(deviceId)));
+
+        for(SensorRegistrationDto sensorDto : sensors) {
+            SensorEntity sensorEntity = sensorRepository.findByDeviceAndSensorKey(deviceEntity, sensorDto.sensorId())
+                    .orElseGet(() -> new SensorEntity(deviceEntity, sensorDto.sensorId(), sensorDto.sensorType()));
+
+            sensorRepository.save(sensorEntity.withSensorType(sensorDto.sensorType()));
         }
     }
 
