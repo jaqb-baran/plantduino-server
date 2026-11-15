@@ -2,8 +2,8 @@ package pl.baran.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import pl.baran.domain.SensorReadingDto;
-import pl.baran.domain.SensorType;
+import pl.baran.domain.dto.SensorReadingDto;
+import pl.baran.domain.shared.SensorType;
 import pl.baran.exception.BadRequesException;
 
 import java.util.ArrayDeque;

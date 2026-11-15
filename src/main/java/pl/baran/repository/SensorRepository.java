@@ -4,8 +4,8 @@ import io.micronaut.data.annotation.Join;
 import io.micronaut.data.jdbc.annotation.JdbcRepository;
 import io.micronaut.data.model.query.builder.sql.Dialect;
 import io.micronaut.data.repository.CrudRepository;
-import pl.baran.domain.DeviceEntity;
-import pl.baran.domain.SensorEntity;
+import pl.baran.domain.entity.DeviceEntity;
+import pl.baran.domain.entity.SensorEntity;
 
 import java.util.Optional;
 

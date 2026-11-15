@@ -1,8 +1,8 @@
 package pl.baran.service;
 
 import org.junit.jupiter.api.Test;
-import pl.baran.domain.SensorReadingDto;
-import pl.baran.domain.SensorType;
+import pl.baran.domain.dto.SensorReadingDto;
+import pl.baran.domain.shared.SensorType;
 import pl.baran.exception.BadRequesException;
 
 import java.util.List;

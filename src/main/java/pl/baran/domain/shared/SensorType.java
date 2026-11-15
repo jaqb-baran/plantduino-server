@@ -1,4 +1,4 @@
-package pl.baran.domain;
+package pl.baran.domain.shared;
 
 import java.util.Locale;
 

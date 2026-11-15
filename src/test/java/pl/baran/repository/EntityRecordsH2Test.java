@@ -3,9 +3,9 @@ package pl.baran.repository;
 import io.micronaut.test.extensions.junit5.annotation.MicronautTest;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
-import pl.baran.domain.DeviceEntity;
-import pl.baran.domain.SensorEntity;
-import pl.baran.domain.SensorType;
+import pl.baran.domain.entity.DeviceEntity;
+import pl.baran.domain.entity.SensorEntity;
+import pl.baran.domain.shared.SensorType;
 
 import static org.junit.jupiter.api.Assertions.*;
 

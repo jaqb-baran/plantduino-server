@@ -1,16 +1,13 @@
 package pl.baran.controller;
 
 import io.micronaut.http.MediaType;
-import io.micronaut.http.annotation.Body;
-import io.micronaut.http.annotation.Controller;
-import io.micronaut.http.annotation.Post;
-import io.micronaut.http.annotation.Produces;
+import io.micronaut.http.annotation.*;
 import io.micronaut.validation.Validated;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import pl.baran.domain.SensorRegistrationDto;
-import pl.baran.domain.SensorType;
-import pl.baran.dto.DeviceRegistrationRequest;
+import pl.baran.domain.dto.SensorRegistrationDto;
+import pl.baran.domain.shared.SensorType;
+import pl.baran.controller.dto.DeviceRegistrationRequest;
 import pl.baran.service.DeviceService;
 
 @Validated
@@ -25,9 +22,9 @@ public class DeviceController {
 
     @Post
     public void register(@Body @Valid DeviceRegistrationRequest request) {
-        deviceService.registerDevice(request.getDeviceId(), request.getSensors()
+        deviceService.registerDevice(request.deviceId(), request.sensors()
                 .stream()
-                .map(sensor -> new SensorRegistrationDto(sensor.getSensorId(), SensorType.fromString(sensor.getSensorType())))
+                .map(sensor -> new SensorRegistrationDto(sensor.sensorId(), SensorType.fromString(sensor.sensorType())))
                 .toList());
     }
 
@@ -36,5 +33,10 @@ public class DeviceController {
     public String submitTelemetry(@NotBlank String deviceKey, @Body @Valid String payload) {
         deviceService.submitTelemetry(deviceKey, payload);
         return "OK";
+    }
+
+    @Get("/{deviceId}/sensors")
+    public void listSensors(@NotBlank String deviceId) {
+        // Implementation to list sensors for the given deviceId
     }
 }

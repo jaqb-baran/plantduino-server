@@ -5,10 +5,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import pl.baran.domain.SensorRegistrationDto;
-import pl.baran.domain.SensorType;
-import pl.baran.dto.DeviceRegistrationRequest;
-import pl.baran.dto.SensorRegistrationRequest;
+import pl.baran.domain.dto.SensorRegistrationDto;
+import pl.baran.domain.shared.SensorType;
+import pl.baran.controller.dto.DeviceRegistrationRequest;
+import pl.baran.controller.dto.SensorRegistrationRequest;
 import pl.baran.service.DeviceService;
 
 import java.util.List;
@@ -31,8 +31,7 @@ class DeviceControllerTest {
 
     @Test
     void register_withNoSensors_delegatesToDeviceServiceWithEmptySensorList(){
-        DeviceRegistrationRequest registrationRequest = new DeviceRegistrationRequest();
-        registrationRequest.setDeviceId("device-1");
+        DeviceRegistrationRequest registrationRequest = new DeviceRegistrationRequest("device-1", null);
 
         deviceController.register(registrationRequest);
 
@@ -42,14 +41,8 @@ class DeviceControllerTest {
 
     @Test
     void register_withSensors_delegatesToDeviceServiceWithMappedSensorRegistrations() {
-        DeviceRegistrationRequest registrationRequest = new DeviceRegistrationRequest();
-        registrationRequest.setDeviceId("device-1");
-
-        SensorRegistrationRequest sensor = new SensorRegistrationRequest();
-        sensor.setSensorId("moisture_plant_1");
-        sensor.setSensorType("soil_moisture");
-
-        registrationRequest.setSensors(List.of(sensor));
+        DeviceRegistrationRequest registrationRequest = new DeviceRegistrationRequest("device-1",
+                List.of(new SensorRegistrationRequest("moisture_plant_1", "soil_moisture")));
 
         deviceController.register(registrationRequest);
 

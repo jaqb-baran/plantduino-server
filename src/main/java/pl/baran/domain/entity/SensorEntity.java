@@ -1,8 +1,9 @@
-package pl.baran.domain;
+package pl.baran.domain.entity;
 
 import io.micronaut.core.annotation.Nullable;
 import io.micronaut.data.annotation.*;
 import io.micronaut.data.model.DataType;
+import pl.baran.domain.shared.SensorType;
 
 import java.time.Instant;
 
