@@ -44,7 +44,7 @@ public class DeviceController {
 
     @Post(value = "/{deviceKey}/telemetry")
     @Produces(MediaType.TEXT_PLAIN)
-    public String submitTelemetry(@NotBlank String deviceKey, @Body @Valid String payload) {
+    public String submitTelemetry(@PathVariable @NotBlank String deviceKey, @Body @Valid String payload) {
         deviceService.submitTelemetry(deviceKey, payload);
         return "OK";
     }
