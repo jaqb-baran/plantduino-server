@@ -4,6 +4,7 @@ import jakarta.inject.Singleton;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import pl.baran.controller.dto.SensorResponse;
 import pl.baran.domain.dto.SensorReadingDto;
 import pl.baran.domain.dto.SensorRegistrationDto;
 import pl.baran.domain.entity.DeviceEntity;
@@ -66,5 +67,14 @@ public class DeviceService {
         TelemetryReadingEntity readingEntity = new TelemetryReadingEntity(sensor, reading.value(), Instant.now());
 
         telemetryReadingRepository.save(readingEntity);
+    }
+
+    public List<SensorResponse> listSensors(@NotBlank Long deviceId) {
+        return deviceRepository.findById(deviceId)
+                .map(sensorRepository::findByDevice)
+                .map(sensors -> sensors.stream()
+                        .map(sensor -> new SensorResponse(sensor.id(), sensor.sensorKey(), sensor.sensorType()))
+                        .toList())
+                .orElseThrow();
     }
 }

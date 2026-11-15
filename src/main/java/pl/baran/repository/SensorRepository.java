@@ -7,6 +7,7 @@ import io.micronaut.data.repository.CrudRepository;
 import pl.baran.domain.entity.DeviceEntity;
 import pl.baran.domain.entity.SensorEntity;
 
+import java.util.List;
 import java.util.Optional;
 
 @JdbcRepository(dialect = Dialect.POSTGRES)
@@ -14,4 +15,6 @@ public interface SensorRepository extends CrudRepository<SensorEntity, Long> {
 
     @Join("device")
     Optional<SensorEntity> findByDeviceAndSensorKey(DeviceEntity device, String sensorKey);
+
+    List<SensorEntity> findByDevice(DeviceEntity device);
 }

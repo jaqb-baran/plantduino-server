@@ -5,10 +5,13 @@ import io.micronaut.http.annotation.*;
 import io.micronaut.validation.Validated;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import pl.baran.controller.dto.SensorResponse;
 import pl.baran.domain.dto.SensorRegistrationDto;
 import pl.baran.domain.shared.SensorType;
 import pl.baran.controller.dto.DeviceRegistrationRequest;
 import pl.baran.service.DeviceService;
+
+import java.util.List;
 
 @Validated
 @Controller("/api/device")
@@ -36,7 +39,7 @@ public class DeviceController {
     }
 
     @Get("/{deviceId}/sensors")
-    public void listSensors(@NotBlank String deviceId) {
-        // Implementation to list sensors for the given deviceId
+    public List<SensorResponse> listSensors(@NotBlank Long deviceId) {
+        return deviceService.listSensors(deviceId);
     }
 }
