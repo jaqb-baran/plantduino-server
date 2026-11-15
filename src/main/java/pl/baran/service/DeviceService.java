@@ -4,6 +4,7 @@ import jakarta.inject.Singleton;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import pl.baran.controller.dto.DeviceResponse;
 import pl.baran.controller.dto.SensorResponse;
 import pl.baran.domain.dto.SensorReadingDto;
 import pl.baran.domain.dto.SensorRegistrationDto;
@@ -76,5 +77,12 @@ public class DeviceService {
                         .map(sensor -> new SensorResponse(sensor.id(), sensor.sensorKey(), sensor.sensorType()))
                         .toList())
                 .orElseThrow();
+    }
+
+    public List<DeviceResponse> listDevices() {
+        return deviceRepository.findAll()
+                .stream()
+                .map(device -> new DeviceResponse(device.id(), device.deviceKey()))
+                .toList();
     }
 }
