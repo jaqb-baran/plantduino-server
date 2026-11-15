@@ -2,12 +2,15 @@ package pl.baran.service;
 
 import jakarta.inject.Singleton;
 import jakarta.transaction.Transactional;
-import pl.baran.domain.DeviceEntity;
-import pl.baran.domain.SensorEntity;
-import pl.baran.domain.SensorRegistrationDto;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import pl.baran.domain.*;
+import pl.baran.exception.NotFoundException;
 import pl.baran.repository.DeviceRepository;
 import pl.baran.repository.SensorRepository;
+import pl.baran.repository.TelemetryReadingRepository;
 
+import java.time.Instant;
 import java.util.List;
 
 @Singleton
@@ -15,10 +18,12 @@ public class DeviceService {
 
     private final DeviceRepository deviceRepository;
     private final SensorRepository sensorRepository;
+    private final TelemetryReadingRepository telemetryReadingRepository;
 
-    public DeviceService(DeviceRepository deviceRepository, SensorRepository sensorRepository) {
+    public DeviceService(DeviceRepository deviceRepository, SensorRepository sensorRepository, TelemetryReadingRepository telemetryReadingRepository) {
         this.deviceRepository = deviceRepository;
         this.sensorRepository = sensorRepository;
+        this.telemetryReadingRepository = telemetryReadingRepository;
     }
 
     @Transactional
@@ -36,5 +41,26 @@ public class DeviceService {
 
     public void registerDevice(String deviceId) {
         this.registerDevice(deviceId, List.of());
+    }
+
+    public void submitTelemetry(@NotBlank String deviceKey, @Valid String rawPayload) {
+        DeviceEntity device = deviceRepository.findByDeviceKey(deviceKey)
+                .orElseThrow(() -> new NotFoundException("Device with key " + deviceKey + " does not exist"));
+
+        List<SensorReadingDto> readings = TelemetryPayloadParser.parse(rawPayload);
+
+        for (SensorReadingDto reading : readings) {
+            persistTelemetryReading(reading, device);
+        }
+    }
+
+    @Transactional
+    void persistTelemetryReading(SensorReadingDto reading, DeviceEntity device) {
+        SensorEntity sensor = sensorRepository.findByDeviceAndSensorKey(device, reading.sensorKey())
+                .orElseGet(() -> sensorRepository.save(new SensorEntity(device, reading.sensorKey(), reading.sensorType())));
+
+        TelemetryReadingEntity readingEntity = new TelemetryReadingEntity(sensor, reading.value(), Instant.now());
+
+        telemetryReadingRepository.save(readingEntity);
     }
 }

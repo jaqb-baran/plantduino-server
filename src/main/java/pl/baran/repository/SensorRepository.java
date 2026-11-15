@@ -14,5 +14,4 @@ public interface SensorRepository extends CrudRepository<SensorEntity, Long> {
 
     @Join("device")
     Optional<SensorEntity> findByDeviceAndSensorKey(DeviceEntity device, String sensorKey);
-
 }

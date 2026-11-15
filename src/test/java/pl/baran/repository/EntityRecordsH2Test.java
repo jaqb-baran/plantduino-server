@@ -5,6 +5,7 @@ import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
 import pl.baran.domain.DeviceEntity;
 import pl.baran.domain.SensorEntity;
+import pl.baran.domain.SensorType;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -30,16 +31,16 @@ class EntityRecordsH2Test {
     @Test
     void saveSensor_persistsRelationAndUpdatePreservesIdentity() {
         DeviceEntity device = deviceRepository.save(new DeviceEntity("device-2"));
-        SensorEntity saved = sensorRepository.save(new SensorEntity(device, "sensor-1", "old_type"));
+        SensorEntity saved = sensorRepository.save(new SensorEntity(device, "sensor-1", SensorType.TEMPERATURE));
 
         assertNotNull(saved.id());
         assertNotNull(saved.firstSeenAt());
 
-        SensorEntity updated = sensorRepository.update(saved.withSensorType("new_type"));
+        SensorEntity updated = sensorRepository.update(saved.withSensorType(SensorType.HUMIDITY));
         SensorEntity found = sensorRepository.findByDeviceAndSensorKey(device, "sensor-1").orElseThrow();
 
         assertEquals(saved.id(), updated.id());
-        assertEquals("new_type", found.sensorType());
+        assertEquals(SensorType.HUMIDITY, found.sensorType());
         assertEquals(device.id(), found.device().id());
     }
 }

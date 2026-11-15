@@ -2,6 +2,7 @@ package pl.baran.domain;
 
 import io.micronaut.core.annotation.Nullable;
 import io.micronaut.data.annotation.*;
+import io.micronaut.data.model.DataType;
 
 import java.time.Instant;
 
@@ -17,18 +18,18 @@ public record SensorEntity(
         @MappedProperty("device_id")
         DeviceEntity device,
 
-        @MappedProperty("sensor_type")
-        String sensorType,
+        @MappedProperty(value = "sensor_type", type = DataType.STRING)
+        SensorType sensorType,
 
         @Nullable @DateCreated @MappedProperty("first_seen_at")
         Instant firstSeenAt
 ) {
 
-    public SensorEntity(DeviceEntity device, String sensorKey, String sensorType) {
+    public SensorEntity(DeviceEntity device, String sensorKey, SensorType sensorType) {
         this(null, sensorKey, device, sensorType, null);
     }
 
-    public SensorEntity withSensorType(String sensorType) {
+    public SensorEntity withSensorType(SensorType sensorType) {
         return new SensorEntity(id, sensorKey, device, sensorType, firstSeenAt);
     }
 }

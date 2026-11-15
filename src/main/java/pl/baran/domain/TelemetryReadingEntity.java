@@ -15,13 +15,13 @@ public record TelemetryReadingEntity(
         SensorEntity sensor,
 
         @MappedProperty("reading_value")
-        String readingValue,
+        Double readingValue,
 
         @MappedProperty("recorded_at")
         Instant recordedAt
 ) {
 
-    public TelemetryReadingEntity(SensorEntity sensor, String readingValue, Instant recordedAt) {
+    public TelemetryReadingEntity(SensorEntity sensor, Double readingValue, Instant recordedAt) {
         this(null, sensor, readingValue, recordedAt);
     }
 }
