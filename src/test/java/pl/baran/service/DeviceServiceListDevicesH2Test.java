@@ -10,6 +10,11 @@ import pl.baran.domain.entity.SensorEntity;
 import pl.baran.domain.shared.SensorType;
 import pl.baran.repository.DeviceRepository;
 import pl.baran.repository.SensorRepository;
+import pl.baran.repository.TelemetryReadingRepository;
+import pl.baran.domain.entity.TelemetryReadingEntity;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 import java.util.List;
 
@@ -26,6 +31,9 @@ class DeviceServiceListDevicesH2Test {
 
     @Inject
     SensorRepository sensorRepository;
+
+    @Inject
+    TelemetryReadingRepository telemetryReadingRepository;
 
     @Test
     void listDevices_deviceWithoutSensors_returnsEmptySensorList() {
@@ -53,9 +61,9 @@ class DeviceServiceListDevicesH2Test {
         //then
         assertEquals(2, response.sensors().size());
         assertTrue(response.sensors().contains(
-                new SensorResponse(moisture.id(), "moisture-1", SensorType.SOIL_MOISTURE)));
+                new SensorResponse(moisture.id(), "moisture-1", SensorType.SOIL_MOISTURE, null)));
         assertTrue(response.sensors().contains(
-                new SensorResponse(second.id(), "moisture-2", SensorType.SOIL_MOISTURE)));
+                new SensorResponse(second.id(), "moisture-2", SensorType.SOIL_MOISTURE, null)));
     }
 
     @Test
@@ -91,6 +99,28 @@ class DeviceServiceListDevicesH2Test {
         //then
         assertEquals(1, response.sensors().size());
         assertEquals("reg-sensor", response.sensors().getFirst().sensorKey());
+    }
+
+    @Test
+    void listDevices_returnsOnlyLatestReadingPerSensor() {
+        //given
+        DeviceEntity device = deviceRepository.save(new DeviceEntity("list-dev-readings"));
+        SensorEntity sensor = sensorRepository.save(new SensorEntity(device, "r-sensor", SensorType.SOIL_MOISTURE));
+        SensorEntity noReadings = sensorRepository.save(new SensorEntity(device, "r-sensor-empty", SensorType.SOIL_MOISTURE));
+        Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
+        telemetryReadingRepository.save(new TelemetryReadingEntity(sensor, 10.0, now.minusSeconds(120)));
+        telemetryReadingRepository.save(new TelemetryReadingEntity(sensor, 30.0, now));
+        telemetryReadingRepository.save(new TelemetryReadingEntity(sensor, 20.0, now.minusSeconds(60)));
+
+        //when
+        DeviceResponse response = findResponse(deviceService.listDevices(), device);
+
+        //then
+        SensorResponse withReading = response.sensors().stream().filter(s -> s.id().equals(sensor.id())).findFirst().orElseThrow();
+        SensorResponse without = response.sensors().stream().filter(s -> s.id().equals(noReadings.id())).findFirst().orElseThrow();
+        assertEquals(30.0, withReading.latestReading().value());
+        assertEquals(now, withReading.latestReading().recordedAt());
+        assertNull(without.latestReading());
     }
 
     private DeviceResponse findResponse(List<DeviceResponse> responses, DeviceEntity device) {

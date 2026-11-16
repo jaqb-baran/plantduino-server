@@ -2,7 +2,9 @@ package pl.baran.service;
 
 import jakarta.inject.Singleton;
 import jakarta.transaction.Transactional;
+import org.jspecify.annotations.NonNull;
 import pl.baran.controller.dto.req.PlantCreateRequest;
+import pl.baran.controller.dto.res.LatestReadingResponse;
 import pl.baran.controller.dto.res.PlantResponse;
 import pl.baran.controller.dto.res.SensorResponse;
 import pl.baran.domain.entity.PlantEntity;
@@ -11,43 +13,70 @@ import pl.baran.domain.entity.SensorEntity;
 import pl.baran.repository.*;
 
 import java.time.Instant;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Singleton
 public class PlantService {
 
     private final DeviceRepository deviceRepository;
     private final SensorRepository sensorRepository;
-    private final TelemetryReadingRepository telemetryReadingRepository;
+    private final TelemetryService telemetryService;
     private final PlantRepository plantRepository;
     private final PlantSensorAssigmentRepository plantSensorAssigmentRepository;
 
     PlantService(DeviceRepository deviceRepository,
                  SensorRepository sensorRepository,
-                 TelemetryReadingRepository telemetryReadingRepository,
+                 TelemetryService telemetryService,
                  PlantRepository plantRepository,
                  PlantSensorAssigmentRepository plantSensorAssigmentRepository) {
         this.deviceRepository = deviceRepository;
         this.sensorRepository = sensorRepository;
-        this.telemetryReadingRepository = telemetryReadingRepository;
+        this.telemetryService = telemetryService;
         this.plantRepository = plantRepository;
         this.plantSensorAssigmentRepository = plantSensorAssigmentRepository;
     }
 
 
     public List<PlantResponse> listPlants() {
-        return plantRepository.findAll().stream()
-                .map(plant -> {
-                    var sensors = fetchSensors(plant);
-                    return new PlantResponse(plant.id(), plant.name(), sensors);
-                })
+        List<PlantEntity> plants = plantRepository.findAll();
+        Map<Long, List<SensorEntity>> sensorsByPlant = new HashMap<>();
+        Set<Long> sensorIds = new HashSet<>();
+
+        for (PlantEntity plant : plants) {
+            List<SensorEntity> sensors = fetchSensors(plant);
+            sensorsByPlant.put(plant.id(), sensors);
+            sensors.forEach(sensor -> sensorIds.add(sensor.id()));
+        }
+
+        Map<Long, LatestReadingResponse> latestReadings = telemetryService.findLatestReadings(sensorIds);
+
+        return plants.stream()
+                .map(plant -> mapToPlantResponse(plant, sensorsByPlant.get(plant.id()), latestReadings))
                 .toList();
     }
 
-    private List<SensorResponse> fetchSensors(PlantEntity plant) {
+    private static @NonNull PlantResponse mapToPlantResponse(PlantEntity plant,
+                                                             List<SensorEntity> sensorsByPlant,
+                                                             Map<Long, LatestReadingResponse> latestReadings) {
+        return new PlantResponse(plant.id(), plant.name(),
+                sensorsByPlant
+                        .stream()
+                        .map(sensor -> mapToSensorResponse(sensor, latestReadings.get(sensor.id())))
+                        .toList());
+    }
+
+    private static @NonNull SensorResponse mapToSensorResponse(SensorEntity sensor, LatestReadingResponse latestReadings) {
+        return new SensorResponse(sensor.id(), sensor.sensorKey(), sensor.sensorType(), latestReadings);
+    }
+
+    private List<SensorEntity> fetchSensors(PlantEntity plant) {
         return plantSensorAssigmentRepository.findByPlantId(plant.id())
                 .stream()
-                .map(assigment -> new SensorResponse(assigment.sensor().id(), assigment.sensor().sensorKey(), assigment.sensor().sensorType()))
+                .map(PlantSensorAssignmentEntity::sensor)
                 .toList();
     }
 

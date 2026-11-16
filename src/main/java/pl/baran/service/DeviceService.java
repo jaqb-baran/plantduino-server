@@ -4,7 +4,9 @@ import jakarta.inject.Singleton;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import org.jspecify.annotations.NonNull;
 import pl.baran.controller.dto.res.DeviceResponse;
+import pl.baran.controller.dto.res.LatestReadingResponse;
 import pl.baran.controller.dto.res.SensorResponse;
 import pl.baran.domain.dto.SensorReadingDto;
 import pl.baran.domain.dto.SensorRegistrationDto;
@@ -17,7 +19,11 @@ import pl.baran.repository.SensorRepository;
 import pl.baran.repository.TelemetryReadingRepository;
 
 import java.time.Instant;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Singleton
 public class DeviceService {
@@ -25,11 +31,13 @@ public class DeviceService {
     private final DeviceRepository deviceRepository;
     private final SensorRepository sensorRepository;
     private final TelemetryReadingRepository telemetryReadingRepository;
+    private final TelemetryService telemetryService;
 
-    public DeviceService(DeviceRepository deviceRepository, SensorRepository sensorRepository, TelemetryReadingRepository telemetryReadingRepository) {
+    public DeviceService(DeviceRepository deviceRepository, SensorRepository sensorRepository, TelemetryReadingRepository telemetryReadingRepository, TelemetryService telemetryService) {
         this.deviceRepository = deviceRepository;
         this.sensorRepository = sensorRepository;
         this.telemetryReadingRepository = telemetryReadingRepository;
+        this.telemetryService = telemetryService;
     }
 
     @Transactional
@@ -71,16 +79,32 @@ public class DeviceService {
     }
 
     public List<DeviceResponse> listDevices() {
-        return deviceRepository.findAll()
-                .stream()
-                .map(device -> new DeviceResponse(device.id(), device.deviceKey(), fetchSensors(device)))
+        List<DeviceEntity> devices = deviceRepository.findAll();
+        Map<Long, List<SensorEntity>> sensorsByDevice = new HashMap<>();
+        Set<Long> sensorIds = new HashSet<>();
+
+        for (DeviceEntity device : devices) {
+            List<SensorEntity> sensors = sensorRepository.findByDevice(device);
+            sensorsByDevice.put(device.id(), sensors);
+            sensors.forEach(sensor -> sensorIds.add(sensor.id()));
+        }
+
+        Map<Long, LatestReadingResponse> latestReadings = telemetryService.findLatestReadings(sensorIds);
+
+        return devices.stream()
+                .map(device -> mapToDeviceResponse(device, sensorsByDevice.get(device.id()), latestReadings))
                 .toList();
     }
 
-    private List<SensorResponse> fetchSensors(DeviceEntity device) {
-        return sensorRepository.findByDevice(device)
-                .stream()
-                .map(sensor -> new SensorResponse(sensor.id(), sensor.sensorKey(), sensor.sensorType()))
-                .toList();
+    private static @NonNull DeviceResponse mapToDeviceResponse(DeviceEntity device, List<SensorEntity> sensorsByDevice, Map<Long, LatestReadingResponse> latestReadings) {
+        return new DeviceResponse(device.id(),
+                device.deviceKey(),
+                sensorsByDevice.stream()
+                        .map(sensor -> mapToSensorResponse(sensor, latestReadings.get(sensor.id())))
+                        .toList());
+    }
+
+    private static @NonNull SensorResponse mapToSensorResponse(SensorEntity sensor, LatestReadingResponse latestReading) {
+        return new SensorResponse(sensor.id(), sensor.sensorKey(), sensor.sensorType(), latestReading);
     }
 }

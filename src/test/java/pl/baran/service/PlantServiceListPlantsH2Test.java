@@ -12,6 +12,11 @@ import pl.baran.domain.shared.SensorType;
 import pl.baran.repository.DeviceRepository;
 import pl.baran.repository.PlantRepository;
 import pl.baran.repository.SensorRepository;
+import pl.baran.repository.TelemetryReadingRepository;
+import pl.baran.domain.entity.TelemetryReadingEntity;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 import java.util.List;
 
@@ -31,6 +36,9 @@ class PlantServiceListPlantsH2Test {
 
     @Inject
     PlantRepository plantRepository;
+
+    @Inject
+    TelemetryReadingRepository telemetryReadingRepository;
 
     @Test
     void listPlants_plantWithoutSensors_returnsEmptySensorList() {
@@ -93,6 +101,29 @@ class PlantServiceListPlantsH2Test {
         //then
         assertTrue(ids.contains(plantA.id()));
         assertTrue(ids.contains(plantB.id()));
+    }
+
+    @Test
+    void listPlants_returnsLatestReadingOfAssignedSensors() {
+        //given
+        PlantEntity plant = plantRepository.save(new PlantEntity("list-plant-readings"));
+        SensorEntity sensor = createSensor("list-device-readings", "list-sensor-readings");
+        SensorEntity noReadings = createSensor("list-device-readings-2", "list-sensor-readings-2");
+        plantService.mapSensor(plant.id(), sensor.id());
+        plantService.mapSensor(plant.id(), noReadings.id());
+        Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
+        telemetryReadingRepository.save(new TelemetryReadingEntity(sensor, 1.0, now.minusSeconds(60)));
+        telemetryReadingRepository.save(new TelemetryReadingEntity(sensor, 2.0, now));
+
+        //when
+        PlantResponse response = findResponse(plant);
+
+        //then
+        SensorResponse withReading = response.sensors().stream().filter(s -> s.id().equals(sensor.id())).findFirst().orElseThrow();
+        SensorResponse without = response.sensors().stream().filter(s -> s.id().equals(noReadings.id())).findFirst().orElseThrow();
+        assertEquals(2.0, withReading.latestReading().value());
+        assertEquals(now, withReading.latestReading().recordedAt());
+        assertNull(without.latestReading());
     }
 
     private SensorEntity createSensor(String deviceKey, String sensorKey) {

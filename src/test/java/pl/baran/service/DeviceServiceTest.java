@@ -37,11 +37,14 @@ class DeviceServiceTest {
     @Mock
     TelemetryReadingRepository telemetryReadingRepository;
 
+    @Mock
+    TelemetryService telemetryService;
+
     DeviceService deviceService;
 
     @BeforeEach
     void setUp() {
-        deviceService = new DeviceService(deviceRepository, sensorRepository, telemetryReadingRepository);
+        deviceService = new DeviceService(deviceRepository, sensorRepository, telemetryReadingRepository, telemetryService);
     }
 
     private DeviceEntity stubDevice(String key) {
