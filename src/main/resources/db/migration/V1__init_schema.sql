@@ -39,6 +39,7 @@ CREATE TABLE plant_sensor_assignments(
     valid_to TIMESTAMPTZ,
     CHECK (valid_to IS NULL OR valid_to > valid_from),
     EXCLUDE USING gist (
+        plant_id WITH =,
         sensor_id WITH =,
         tstzrange(valid_from, valid_to, '[)') WITH &&
     )

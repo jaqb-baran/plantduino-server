@@ -1,4 +1,6 @@
 package pl.baran.controller.dto;
 
-public record PlantResponse(Long id, String name) {
+import java.util.List;
+
+public record PlantResponse(Long id, String name, List<SensorResponse> sensors) {
 }

@@ -35,4 +35,14 @@ public class PlantController {
         plantService.deletePlant(plantId);
     }
 
+    @Post("{plantId}/map-sensor/{sensorId}")
+    public void mapSensor(@PathVariable Long plantId, @PathVariable Long sensorId) {
+        plantService.mapSensor(plantId, sensorId);
+    }
+
+    @Delete("{plantId}/map-sensor/{sensorId}")
+    public void unmapSensor(@PathVariable Long plantId, @PathVariable Long sensorId) {
+        plantService.unmapSensor(plantId, sensorId);
+    }
+
 }
