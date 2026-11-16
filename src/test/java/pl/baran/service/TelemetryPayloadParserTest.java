@@ -1,7 +1,7 @@
 package pl.baran.service;
 
 import org.junit.jupiter.api.Test;
-import pl.baran.domain.dto.SensorReadingDto;
+import pl.baran.domain.dto.ToBeSavedTelemetryReadingDto;
 import pl.baran.domain.shared.SensorType;
 import pl.baran.exception.BadRequesException;
 
@@ -19,10 +19,10 @@ class TelemetryPayloadParserTest {
         String payload = "soil_moisture:soil:42.5";
 
         //when
-        List<SensorReadingDto> result = TelemetryPayloadParser.parse(payload);
+        List<ToBeSavedTelemetryReadingDto> result = TelemetryPayloadParser.parse(payload);
 
         //then
-        assertEquals(List.of(new SensorReadingDto(SensorType.fromString("soil_moisture"), "soil", 42.5)), result);
+        assertEquals(List.of(new ToBeSavedTelemetryReadingDto(SensorType.fromString("soil_moisture"), "soil", 42.5)), result);
     }
 
     @Test
@@ -31,13 +31,13 @@ class TelemetryPayloadParserTest {
         String payload = "soil_moisture:soil:10\ntemperature:temp:21.5\nhumidity:humidity:50";
 
         //when
-        List<SensorReadingDto> result = TelemetryPayloadParser.parse(payload);
+        List<ToBeSavedTelemetryReadingDto> result = TelemetryPayloadParser.parse(payload);
 
         //then
         assertEquals(List.of(
-                new SensorReadingDto(SensorType.fromString("soil_moisture"), "soil", 10.0),
-                new SensorReadingDto(SensorType.fromString("temperature"), "temp", 21.5),
-                new SensorReadingDto(SensorType.fromString("humidity"), "humidity", 50.0)),
+                new ToBeSavedTelemetryReadingDto(SensorType.fromString("soil_moisture"), "soil", 10.0),
+                new ToBeSavedTelemetryReadingDto(SensorType.fromString("temperature"), "temp", 21.5),
+                new ToBeSavedTelemetryReadingDto(SensorType.fromString("humidity"), "humidity", 50.0)),
                 result);
     }
 
@@ -47,12 +47,12 @@ class TelemetryPayloadParserTest {
         String payload = "  soil_moisture:soil:10  \n\n   \r\n\ttemperature:temp:20\t\n";
 
         //when
-        List<SensorReadingDto> result = TelemetryPayloadParser.parse(payload);
+        List<ToBeSavedTelemetryReadingDto> result = TelemetryPayloadParser.parse(payload);
 
         //then
         assertEquals(List.of(
-                new SensorReadingDto(SensorType.fromString("soil_moisture"), "soil", 10.0),
-                new SensorReadingDto(SensorType.fromString("temperature"), "temp", 20.0)), result);
+                new ToBeSavedTelemetryReadingDto(SensorType.fromString("soil_moisture"), "soil", 10.0),
+                new ToBeSavedTelemetryReadingDto(SensorType.fromString("temperature"), "temp", 20.0)), result);
     }
 
     @Test
@@ -61,10 +61,10 @@ class TelemetryPayloadParserTest {
         String payload = "temperature:temp:-5.5";
 
         //when
-        List<SensorReadingDto> result = TelemetryPayloadParser.parse(payload);
+        List<ToBeSavedTelemetryReadingDto> result = TelemetryPayloadParser.parse(payload);
 
         //then
-        assertEquals(List.of(new SensorReadingDto(SensorType.fromString("temperature"), "temp", -5.5)), result);
+        assertEquals(List.of(new ToBeSavedTelemetryReadingDto(SensorType.fromString("temperature"), "temp", -5.5)), result);
     }
 
     @Test
@@ -73,10 +73,10 @@ class TelemetryPayloadParserTest {
         String payload = "soil_moisture:soil:10:extra";
 
         //when
-        List<SensorReadingDto> result = TelemetryPayloadParser.parse(payload);
+        List<ToBeSavedTelemetryReadingDto> result = TelemetryPayloadParser.parse(payload);
 
         //then
-        assertEquals(List.of(new SensorReadingDto(SensorType.fromString("soil_moisture"), "soil", 10.0)), result);
+        assertEquals(List.of(new ToBeSavedTelemetryReadingDto(SensorType.fromString("soil_moisture"), "soil", 10.0)), result);
     }
 
     @Test
@@ -85,10 +85,10 @@ class TelemetryPayloadParserTest {
         String payload = "soil_moisture:soil:abc\ntemperature:temp:20";
 
         //when
-        List<SensorReadingDto> result = TelemetryPayloadParser.parse(payload);
+        List<ToBeSavedTelemetryReadingDto> result = TelemetryPayloadParser.parse(payload);
 
         //then
-        assertEquals(List.of(new SensorReadingDto(SensorType.fromString("temperature"), "temp", 20.0)), result);
+        assertEquals(List.of(new ToBeSavedTelemetryReadingDto(SensorType.fromString("temperature"), "temp", 20.0)), result);
     }
 
     @Test
@@ -97,10 +97,10 @@ class TelemetryPayloadParserTest {
         String payload = "soil_moisture:soil\ntemperature:temp:20";
 
         //when
-        List<SensorReadingDto> result = TelemetryPayloadParser.parse(payload);
+        List<ToBeSavedTelemetryReadingDto> result = TelemetryPayloadParser.parse(payload);
 
         //then
-        assertEquals(List.of(new SensorReadingDto(SensorType.fromString("temperature"), "temp", 20.0)), result);
+        assertEquals(List.of(new ToBeSavedTelemetryReadingDto(SensorType.fromString("temperature"), "temp", 20.0)), result);
     }
 
     @Test
@@ -109,7 +109,7 @@ class TelemetryPayloadParserTest {
         String payload = "soil_moisture:soil:";
 
         //when
-        List<SensorReadingDto> result = TelemetryPayloadParser.parse(payload);
+        List<ToBeSavedTelemetryReadingDto> result = TelemetryPayloadParser.parse(payload);
 
         //then
         assertTrue(result.isEmpty());
@@ -121,7 +121,7 @@ class TelemetryPayloadParserTest {
         String payload = "garbage\nsoil_moisture:soil:xyz";
 
         //when
-        List<SensorReadingDto> result = TelemetryPayloadParser.parse(payload);
+        List<ToBeSavedTelemetryReadingDto> result = TelemetryPayloadParser.parse(payload);
 
         //then
         assertTrue(result.isEmpty());

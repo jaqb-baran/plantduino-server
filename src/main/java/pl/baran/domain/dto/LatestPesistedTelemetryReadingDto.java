@@ -5,5 +5,5 @@ import io.micronaut.core.annotation.Introspected;
 import java.time.Instant;
 
 @Introspected
-public record SensorLatestReadingDto(Long sensorId, Double readingValue, Instant recordedAt) {
+public record LatestPesistedTelemetryReadingDto(Long sensorId, Double readingValue, Instant recordedAt) {
 }

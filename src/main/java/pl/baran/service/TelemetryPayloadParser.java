@@ -2,7 +2,7 @@ package pl.baran.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import pl.baran.domain.dto.SensorReadingDto;
+import pl.baran.domain.dto.ToBeSavedTelemetryReadingDto;
 import pl.baran.domain.shared.SensorType;
 import pl.baran.exception.BadRequesException;
 
@@ -20,8 +20,8 @@ public class TelemetryPayloadParser {
 
     private static final Logger log = LoggerFactory.getLogger(TelemetryPayloadParser.class);
 
-    public static List<SensorReadingDto> parse(String rawPayload) {
-        List<SensorReadingDto> readings = ofNullable(rawPayload)
+    public static List<ToBeSavedTelemetryReadingDto> parse(String rawPayload) {
+        List<ToBeSavedTelemetryReadingDto> readings = ofNullable(rawPayload)
                 .filter(not(String::isBlank))
                 .map(String::lines)
                 .map(TelemetryPayloadParser::parseLines)
@@ -35,7 +35,7 @@ public class TelemetryPayloadParser {
         return readings;
     }
 
-    private static List<SensorReadingDto> parseLines(Stream<String> line) {
+    private static List<ToBeSavedTelemetryReadingDto> parseLines(Stream<String> line) {
         return line.map(String::trim)
                 .filter(not(String::isBlank))
                 .map(TelemetryPayloadParser::parseLine)
@@ -44,14 +44,14 @@ public class TelemetryPayloadParser {
                 .toList();
     }
 
-    private static Optional<SensorReadingDto> parseLine(String parsedLine) {
+    private static Optional<ToBeSavedTelemetryReadingDto> parseLine(String parsedLine) {
         return ofNullable(parsedLine).map(line -> line.split(":"))
                 .map(Arrays::asList)
                 .map(ArrayDeque::new)
                 .flatMap(TelemetryPayloadParser::createSensorReading);
     }
 
-    private static Optional<SensorReadingDto> createSensorReading(ArrayDeque<String> sensorTelemetry) {
+    private static Optional<ToBeSavedTelemetryReadingDto> createSensorReading(ArrayDeque<String> sensorTelemetry) {
         var sensorType = ofNullable(sensorTelemetry.poll());
         var sensorId = ofNullable(sensorTelemetry.poll());
         var sensorValue = ofNullable(sensorTelemetry.poll());
@@ -64,11 +64,11 @@ public class TelemetryPayloadParser {
         return parseValues(sensorId.get(), sensorValue.get(), sensorType.get());
     }
 
-    private static Optional<SensorReadingDto> parseValues(String sensorId, String rawValue, String sensorType) {
+    private static Optional<ToBeSavedTelemetryReadingDto> parseValues(String sensorId, String rawValue, String sensorType) {
         try{
             double value = Double.parseDouble(rawValue);
             SensorType type = SensorType.fromString(sensorType);
-            return Optional.of(new SensorReadingDto(type, sensorId, value));
+            return Optional.of(new ToBeSavedTelemetryReadingDto(type, sensorId, value));
         } catch (NumberFormatException e) {
             log.warn("Invalid sensor value: {}", rawValue);
             return empty();

@@ -2,7 +2,7 @@ package pl.baran.service;
 
 import jakarta.inject.Singleton;
 import pl.baran.controller.dto.res.LatestReadingResponse;
-import pl.baran.domain.dto.SensorLatestReadingDto;
+import pl.baran.domain.dto.LatestPesistedTelemetryReadingDto;
 import pl.baran.repository.TelemetryReadingRepository;
 
 import java.util.Collection;
@@ -23,7 +23,7 @@ public class TelemetryService {
         if (sensorIds.isEmpty()) {
             return result;
         }
-        for (SensorLatestReadingDto reading : telemetryReadingRepository.findLatestReadingsBySensorIds(sensorIds)) {
+        for (LatestPesistedTelemetryReadingDto reading : telemetryReadingRepository.findLatestReadingsBySensorIds(sensorIds)) {
             result.putIfAbsent(reading.sensorId(), new LatestReadingResponse(reading.readingValue(), reading.recordedAt()));
         }
         return result;

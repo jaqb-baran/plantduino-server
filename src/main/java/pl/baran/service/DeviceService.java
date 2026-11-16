@@ -8,7 +8,7 @@ import org.jspecify.annotations.NonNull;
 import pl.baran.controller.dto.res.DeviceResponse;
 import pl.baran.controller.dto.res.LatestReadingResponse;
 import pl.baran.controller.dto.res.SensorResponse;
-import pl.baran.domain.dto.SensorReadingDto;
+import pl.baran.domain.dto.ToBeSavedTelemetryReadingDto;
 import pl.baran.domain.dto.SensorRegistrationDto;
 import pl.baran.domain.entity.DeviceEntity;
 import pl.baran.domain.entity.SensorEntity;
@@ -61,15 +61,15 @@ public class DeviceService {
         DeviceEntity device = deviceRepository.findByDeviceKey(deviceKey)
                 .orElseThrow(() -> new NotFoundException("Device with key " + deviceKey + " does not exist"));
 
-        List<SensorReadingDto> readings = TelemetryPayloadParser.parse(rawPayload);
+        List<ToBeSavedTelemetryReadingDto> readings = TelemetryPayloadParser.parse(rawPayload);
 
-        for (SensorReadingDto reading : readings) {
+        for (ToBeSavedTelemetryReadingDto reading : readings) {
             persistTelemetryReading(reading, device);
         }
     }
 
     @Transactional
-    void persistTelemetryReading(SensorReadingDto reading, DeviceEntity device) {
+    void persistTelemetryReading(ToBeSavedTelemetryReadingDto reading, DeviceEntity device) {
         SensorEntity sensor = sensorRepository.findByDeviceAndSensorKey(device, reading.sensorKey())
                 .orElseGet(() -> sensorRepository.save(new SensorEntity(device, reading.sensorKey(), reading.sensorType())));
 
