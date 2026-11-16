@@ -5,11 +5,11 @@ import io.micronaut.http.annotation.*;
 import io.micronaut.validation.Validated;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import pl.baran.controller.dto.DeviceResponse;
-import pl.baran.controller.dto.SensorResponse;
+import pl.baran.controller.dto.res.DeviceResponse;
+import pl.baran.controller.dto.res.SensorResponse;
 import pl.baran.domain.dto.SensorRegistrationDto;
 import pl.baran.domain.shared.SensorType;
-import pl.baran.controller.dto.DeviceRegistrationRequest;
+import pl.baran.controller.dto.req.DeviceRegistrationRequest;
 import pl.baran.service.DeviceService;
 
 import java.util.List;

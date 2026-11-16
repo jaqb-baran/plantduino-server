@@ -2,9 +2,9 @@ package pl.baran.service;
 
 import jakarta.inject.Singleton;
 import jakarta.transaction.Transactional;
-import pl.baran.controller.dto.PlantCreateRequest;
-import pl.baran.controller.dto.PlantResponse;
-import pl.baran.controller.dto.SensorResponse;
+import pl.baran.controller.dto.req.PlantCreateRequest;
+import pl.baran.controller.dto.res.PlantResponse;
+import pl.baran.controller.dto.res.SensorResponse;
 import pl.baran.domain.entity.PlantEntity;
 import pl.baran.domain.entity.PlantSensorAssignmentEntity;
 import pl.baran.domain.entity.SensorEntity;

@@ -1,4 +1,4 @@
-package pl.baran.controller.dto;
+package pl.baran.controller.dto.req;
 
 import io.micronaut.serde.annotation.Serdeable;
 import jakarta.validation.constraints.NotBlank;

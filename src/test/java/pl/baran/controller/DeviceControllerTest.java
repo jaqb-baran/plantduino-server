@@ -7,8 +7,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pl.baran.domain.dto.SensorRegistrationDto;
 import pl.baran.domain.shared.SensorType;
-import pl.baran.controller.dto.DeviceRegistrationRequest;
-import pl.baran.controller.dto.SensorRegistrationRequest;
+import pl.baran.controller.dto.req.DeviceRegistrationRequest;
+import pl.baran.controller.dto.req.SensorRegistrationRequest;
 import pl.baran.service.DeviceService;
 
 import java.util.List;

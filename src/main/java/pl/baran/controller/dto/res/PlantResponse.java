@@ -1,4 +1,4 @@
-package pl.baran.controller.dto;
+package pl.baran.controller.dto.res;
 
 import java.util.List;
 

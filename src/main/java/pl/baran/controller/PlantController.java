@@ -3,8 +3,8 @@ package pl.baran.controller;
 import io.micronaut.http.HttpStatus;
 import io.micronaut.http.annotation.*;
 import io.micronaut.validation.Validated;
-import pl.baran.controller.dto.PlantCreateRequest;
-import pl.baran.controller.dto.PlantResponse;
+import pl.baran.controller.dto.req.PlantCreateRequest;
+import pl.baran.controller.dto.res.PlantResponse;
 import pl.baran.service.PlantService;
 
 import java.util.List;
