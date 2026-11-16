@@ -1,4 +1,6 @@
 package pl.baran.controller.dto.res;
 
-public record DeviceResponse(Long id, String deviceKey) {
+import java.util.List;
+
+public record DeviceResponse(Long id, String deviceKey, List<SensorResponse> sensors) {
 }

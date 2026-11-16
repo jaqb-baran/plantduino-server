@@ -6,7 +6,6 @@ import io.micronaut.validation.Validated;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import pl.baran.controller.dto.res.DeviceResponse;
-import pl.baran.controller.dto.res.SensorResponse;
 import pl.baran.domain.dto.SensorRegistrationDto;
 import pl.baran.domain.shared.SensorType;
 import pl.baran.controller.dto.req.DeviceRegistrationRequest;
@@ -27,11 +26,6 @@ public class DeviceController {
     @Get
     public List<DeviceResponse> listDevices() {
         return deviceService.listDevices();
-    }
-
-    @Get("/{deviceId}/sensors")
-    public List<SensorResponse> listSensors(@NotBlank Long deviceId) {
-        return deviceService.listSensors(deviceId);
     }
 
     @Post

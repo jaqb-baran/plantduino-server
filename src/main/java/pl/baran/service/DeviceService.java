@@ -70,19 +70,17 @@ public class DeviceService {
         telemetryReadingRepository.save(readingEntity);
     }
 
-    public List<SensorResponse> listSensors(@NotBlank Long deviceId) {
-        return deviceRepository.findById(deviceId)
-                .map(sensorRepository::findByDevice)
-                .map(sensors -> sensors.stream()
-                        .map(sensor -> new SensorResponse(sensor.id(), sensor.sensorKey(), sensor.sensorType()))
-                        .toList())
-                .orElseThrow();
-    }
-
     public List<DeviceResponse> listDevices() {
         return deviceRepository.findAll()
                 .stream()
-                .map(device -> new DeviceResponse(device.id(), device.deviceKey()))
+                .map(device -> new DeviceResponse(device.id(), device.deviceKey(), fetchSensors(device)))
+                .toList();
+    }
+
+    private List<SensorResponse> fetchSensors(DeviceEntity device) {
+        return sensorRepository.findByDevice(device)
+                .stream()
+                .map(sensor -> new SensorResponse(sensor.id(), sensor.sensorKey(), sensor.sensorType()))
                 .toList();
     }
 }
