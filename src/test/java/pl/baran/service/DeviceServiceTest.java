@@ -48,7 +48,8 @@ class DeviceServiceTest {
     }
 
     private DeviceEntity stubDevice(String key) {
-        DeviceEntity device = new DeviceEntity(1L, key, null);
+        DeviceEntity device = new DeviceEntity(key);
+        device.setId(1L);
         when(deviceRepository.findByDeviceKey(key)).thenReturn(Optional.of(device));
         return device;
     }
@@ -66,7 +67,7 @@ class DeviceServiceTest {
         //then
         ArgumentCaptor<DeviceEntity> captor = ArgumentCaptor.forClass(DeviceEntity.class);
         verify(deviceRepository).save(captor.capture());
-        assertEquals(deviceId, captor.getValue().deviceKey());
+        assertEquals(deviceId, captor.getValue().getDeviceKey());
         verify(sensorRepository, never()).save(any(SensorEntity.class));
     }
 
@@ -97,11 +98,11 @@ class DeviceServiceTest {
         ArgumentCaptor<SensorEntity> captor = ArgumentCaptor.forClass(SensorEntity.class);
         verify(sensorRepository, times(2)).save(captor.capture());
         List<SensorEntity> saved = captor.getAllValues();
-        assertEquals("sensor-1", saved.get(0).sensorKey());
-        assertEquals(SensorType.fromString("soil_moisture"), saved.get(0).sensorType());
-        assertEquals("sensor-2", saved.get(1).sensorKey());
-        assertEquals(SensorType.fromString("temperature"), saved.get(1).sensorType());
-        assertTrue(saved.stream().allMatch(s -> s.device() == device));
+        assertEquals("sensor-1", saved.get(0).getSensorKey());
+        assertEquals(SensorType.fromString("soil_moisture"), saved.get(0).getSensorType());
+        assertEquals("sensor-2", saved.get(1).getSensorKey());
+        assertEquals(SensorType.fromString("temperature"), saved.get(1).getSensorType());
+        assertTrue(saved.stream().allMatch(s -> s.getDevice() == device));
     }
 
     @Test
@@ -109,7 +110,8 @@ class DeviceServiceTest {
         //given
         String deviceId = "device-id";
         DeviceEntity device = stubDevice(deviceId);
-        SensorEntity existingSensor = new SensorEntity(5L, "sensor-1", device, SensorType.fromString("TEMPERATURE"), null);
+        SensorEntity existingSensor = new SensorEntity(device, "sensor-1", SensorType.fromString("TEMPERATURE"));
+        existingSensor.setId(5L);
 
         when(sensorRepository.findByDeviceAndSensorKey(device, "sensor-1"))
                 .thenReturn(Optional.of(existingSensor));
@@ -120,7 +122,7 @@ class DeviceServiceTest {
         //then
         ArgumentCaptor<SensorEntity> captor = ArgumentCaptor.forClass(SensorEntity.class);
         verify(sensorRepository).save(captor.capture());
-        assertEquals(5L, captor.getValue().id());
-        assertEquals(SensorType.fromString("SOIL_MOISTURE"), captor.getValue().sensorType());
+        assertEquals(5L, captor.getValue().getId());
+        assertEquals(SensorType.fromString("SOIL_MOISTURE"), captor.getValue().getSensorType());
     }
 }

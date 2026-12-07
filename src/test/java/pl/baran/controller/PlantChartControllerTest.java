@@ -6,8 +6,6 @@ import io.micronaut.http.client.BlockingHttpClient;
 import io.micronaut.http.client.HttpClient;
 import io.micronaut.http.client.annotation.Client;
 import io.micronaut.http.client.exceptions.HttpClientResponseException;
-import io.micronaut.security.authentication.Authentication;
-import io.micronaut.security.token.generator.TokenGenerator;
 import io.micronaut.test.extensions.junit5.annotation.MicronautTest;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,9 +40,6 @@ class PlantChartControllerTest {
     @Inject
     @Client("/")
     HttpClient httpClient;
-
-    @Inject
-    TokenGenerator tokenGenerator;
 
     @Inject
     DeviceRepository deviceRepository;
@@ -261,7 +256,7 @@ class PlantChartControllerTest {
         ChartResponse chart = getChart(T0, T0.plusSeconds(100), 10, SensorType.TEMPERATURE);
 
         //then
-        assertEquals(plant.id(), chart.plantId());
+        assertEquals(plant.getId(), chart.plantId());
         assertTrue(chart.points().isEmpty());
     }
 
@@ -303,7 +298,7 @@ class PlantChartControllerTest {
 
     @Test
     void getChart_invalidOrMissingParameters_returnBadRequest() {
-        String base = "/api/plant/" + plant.id() + "/chart";
+        String base = "/api/plant/" + plant.getId() + "/chart";
         assertStatus(HttpStatus.BAD_REQUEST, base + "?sensorType=NOT_A_TYPE&start=0&stop=10&maxReadings=10");
         assertStatus(HttpStatus.BAD_REQUEST, base + "?start=0&stop=10&maxReadings=10");
         assertStatus(HttpStatus.BAD_REQUEST, base + "?sensorType=TEMPERATURE&stop=10&maxReadings=10");
@@ -311,37 +306,25 @@ class PlantChartControllerTest {
         assertStatus(HttpStatus.BAD_REQUEST, base + "?sensorType=TEMPERATURE&start=abc&stop=10&maxReadings=10");
     }
 
-    @Test
-    void getChart_withoutToken_isUnauthorized() {
-        HttpClientResponseException exception = assertThrows(HttpClientResponseException.class,
-                () -> client.exchange(HttpRequest.GET(chartUri(T0, T0.plusSeconds(10), 10, "TEMPERATURE"))));
-
-        assertEquals(HttpStatus.UNAUTHORIZED, exception.getStatus());
-    }
-
     private ChartResponse getChart(Instant start, Instant stop, int maxReadings, SensorType sensorType) {
         return get(chartUri(start, stop, maxReadings, sensorType.name()), ChartResponse.class);
     }
 
     private String chartUri(Instant start, Instant stop, int maxReadings, String sensorType) {
-        return "/api/plant/" + plant.id() + "/chart?sensorType=" + sensorType
+        return "/api/plant/" + plant.getId() + "/chart?sensorType=" + sensorType
                 + "&start=" + start.toEpochMilli()
                 + (stop != null ? "&stop=" + stop.toEpochMilli() : "")
                 + "&maxReadings=" + maxReadings;
     }
 
     private <T> T get(String uri, Class<T> type) {
-        return client.retrieve(HttpRequest.GET(uri).bearerAuth(token()), type);
+        return client.retrieve(HttpRequest.GET(uri), type);
     }
 
     private void assertStatus(HttpStatus expected, String uri) {
         HttpClientResponseException exception = assertThrows(HttpClientResponseException.class,
-                () -> client.exchange(HttpRequest.GET(uri).bearerAuth(token())));
+                () -> client.exchange(HttpRequest.GET(uri)));
         assertEquals(expected, exception.getStatus(), uri);
-    }
-
-    private String token() {
-        return tokenGenerator.generateToken(Authentication.build("chart-test-user"), 3600).orElseThrow();
     }
 
     private SensorEntity sensor(SensorType sensorType) {

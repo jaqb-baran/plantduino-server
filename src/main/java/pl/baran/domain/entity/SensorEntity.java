@@ -8,29 +8,74 @@ import pl.baran.domain.shared.SensorType;
 import java.time.Instant;
 
 @MappedEntity("sensors")
-public record SensorEntity(
-        @Nullable @Id @GeneratedValue(GeneratedValue.Type.AUTO)
-        Long id,
+public class SensorEntity {
 
-        @MappedProperty("sensor_key")
-        String sensorKey,
+    @Nullable
+    @Id
+    @GeneratedValue(GeneratedValue.Type.AUTO)
+    private Long id;
 
-        @Relation(Relation.Kind.MANY_TO_ONE)
-        @MappedProperty("device_id")
-        DeviceEntity device,
+    @MappedProperty("sensor_key")
+    private String sensorKey;
 
-        @MappedProperty(value = "sensor_type", type = DataType.STRING)
-        SensorType sensorType,
+    @Relation(Relation.Kind.MANY_TO_ONE)
+    @MappedProperty("device_id")
+    private DeviceEntity device;
 
-        @Nullable @DateCreated @MappedProperty("first_seen_at")
-        Instant firstSeenAt
-) {
+    @MappedProperty(value = "sensor_type", type = DataType.STRING)
+    private SensorType sensorType;
 
-    public SensorEntity(DeviceEntity device, String sensorKey, SensorType sensorType) {
-        this(null, sensorKey, device, sensorType, null);
+    @Nullable
+    @DateCreated
+    @MappedProperty("first_seen_at")
+    private Instant firstSeenAt;
+
+    public SensorEntity() {
     }
 
-    public SensorEntity withSensorType(SensorType sensorType) {
-        return new SensorEntity(id, sensorKey, device, sensorType, firstSeenAt);
+    public SensorEntity(DeviceEntity device, String sensorKey, SensorType sensorType) {
+        this.device = device;
+        this.sensorKey = sensorKey;
+        this.sensorType = sensorType;
+    }
+
+    public @Nullable Long getId() {
+        return id;
+    }
+
+    public void setId(@Nullable Long id) {
+        this.id = id;
+    }
+
+    public String getSensorKey() {
+        return sensorKey;
+    }
+
+    public void setSensorKey(String sensorKey) {
+        this.sensorKey = sensorKey;
+    }
+
+    public DeviceEntity getDevice() {
+        return device;
+    }
+
+    public void setDevice(DeviceEntity device) {
+        this.device = device;
+    }
+
+    public SensorType getSensorType() {
+        return sensorType;
+    }
+
+    public void setSensorType(SensorType sensorType) {
+        this.sensorType = sensorType;
+    }
+
+    public @Nullable Instant getFirstSeenAt() {
+        return firstSeenAt;
+    }
+
+    public void setFirstSeenAt(@Nullable Instant firstSeenAt) {
+        this.firstSeenAt = firstSeenAt;
     }
 }

@@ -48,35 +48,35 @@ public class PlantService {
 
         for (PlantEntity plant : plants) {
             List<SensorEntity> sensors = fetchSensors(plant);
-            sensorsByPlant.put(plant.id(), sensors);
-            sensors.forEach(sensor -> sensorIds.add(sensor.id()));
+            sensorsByPlant.put(plant.getId(), sensors);
+            sensors.forEach(sensor -> sensorIds.add(sensor.getId()));
         }
 
         Map<Long, LatestReadingResponse> latestReadings = telemetryService.findLatestReadings(sensorIds);
 
         return plants.stream()
-                .map(plant -> mapToPlantResponse(plant, sensorsByPlant.get(plant.id()), latestReadings))
+                .map(plant -> mapToPlantResponse(plant, sensorsByPlant.get(plant.getId()), latestReadings))
                 .toList();
     }
 
     private static @NonNull PlantResponse mapToPlantResponse(PlantEntity plant,
                                                              List<SensorEntity> sensorsByPlant,
                                                              Map<Long, LatestReadingResponse> latestReadings) {
-        return new PlantResponse(plant.id(), plant.name(),
+        return new PlantResponse(plant.getId(), plant.getName(),
                 sensorsByPlant
                         .stream()
-                        .map(sensor -> mapToSensorResponse(sensor, latestReadings.get(sensor.id())))
+                        .map(sensor -> mapToSensorResponse(sensor, latestReadings.get(sensor.getId())))
                         .toList());
     }
 
     private static @NonNull SensorResponse mapToSensorResponse(SensorEntity sensor, LatestReadingResponse latestReadings) {
-        return new SensorResponse(sensor.id(), sensor.sensorKey(), sensor.sensorType(), latestReadings);
+        return new SensorResponse(sensor.getId(), sensor.getSensorKey(), sensor.getSensorType(), latestReadings);
     }
 
     private List<SensorEntity> fetchSensors(PlantEntity plant) {
-        return plantSensorAssigmentRepository.findByPlantId(plant.id())
+        return plantSensorAssigmentRepository.findByPlantId(plant.getId())
                 .stream()
-                .map(PlantSensorAssignmentEntity::sensor)
+                .map(PlantSensorAssignmentEntity::getSensor)
                 .toList();
     }
 
@@ -93,7 +93,7 @@ public class PlantService {
         PlantEntity plant = plantRepository.findById(plantId).orElseThrow();
         SensorEntity sensor = sensorRepository.findById(sensorId).orElseThrow();
 
-        plantSensorAssigmentRepository.updateValidToByPlantIdAndSensorIdAndValidToIsNull(plant.id(), sensor.id(), Instant.now());
+        plantSensorAssigmentRepository.updateValidToByPlantIdAndSensorIdAndValidToIsNull(plant.getId(), sensor.getId(), Instant.now());
         plantSensorAssigmentRepository.save(new PlantSensorAssignmentEntity(plant, sensor, Instant.now(), null));
     }
 
@@ -101,6 +101,6 @@ public class PlantService {
         PlantEntity plant = plantRepository.findById(plantId).orElseThrow();
         SensorEntity sensor = sensorRepository.findById(sensorId).orElseThrow();
 
-        plantSensorAssigmentRepository.updateValidToByPlantIdAndSensorIdAndValidToIsNull(plant.id(), sensor.id(), Instant.now());
+        plantSensorAssigmentRepository.updateValidToByPlantIdAndSensorIdAndValidToIsNull(plant.getId(), sensor.getId(), Instant.now());
     }
 }

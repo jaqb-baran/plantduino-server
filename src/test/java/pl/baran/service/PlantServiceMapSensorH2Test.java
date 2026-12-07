@@ -46,14 +46,14 @@ class PlantServiceMapSensorH2Test {
         SensorEntity sensor = createSensor("device-create", "sensor-create");
 
         //when
-        plantService.mapSensor(plant.id(), sensor.id());
+        plantService.mapSensor(plant.getId(), sensor.getId());
 
         //then
         List<PlantSensorAssignmentEntity> assignments = assignmentsOf(plant, sensor);
         assertEquals(1, assignments.size());
-        assertNotNull(assignments.getFirst().id());
-        assertNotNull(assignments.getFirst().validFrom());
-        assertNull(assignments.getFirst().validTo());
+        assertNotNull(assignments.getFirst().getId());
+        assertNotNull(assignments.getFirst().getValidFrom());
+        assertNull(assignments.getFirst().getValidTo());
     }
 
     @Test
@@ -63,17 +63,17 @@ class PlantServiceMapSensorH2Test {
         SensorEntity sensor = createSensor("device-remap", "sensor-remap");
 
         //when
-        plantService.mapSensor(plant.id(), sensor.id());
-        plantService.mapSensor(plant.id(), sensor.id());
+        plantService.mapSensor(plant.getId(), sensor.getId());
+        plantService.mapSensor(plant.getId(), sensor.getId());
 
         //then
         List<PlantSensorAssignmentEntity> assignments = assignmentsOf(plant, sensor);
         assertEquals(2, assignments.size());
         PlantSensorAssignmentEntity closed = assignments.get(0);
         PlantSensorAssignmentEntity open = assignments.get(1);
-        assertNotNull(closed.validTo());
-        assertFalse(closed.validTo().isBefore(closed.validFrom()));
-        assertNull(open.validTo());
+        assertNotNull(closed.getValidTo());
+        assertFalse(closed.getValidTo().isBefore(closed.getValidFrom()));
+        assertNull(open.getValidTo());
     }
 
     @Test
@@ -83,15 +83,15 @@ class PlantServiceMapSensorH2Test {
         SensorEntity sensor = createSensor("device-triple", "sensor-triple");
 
         //when
-        plantService.mapSensor(plant.id(), sensor.id());
-        plantService.mapSensor(plant.id(), sensor.id());
-        plantService.mapSensor(plant.id(), sensor.id());
+        plantService.mapSensor(plant.getId(), sensor.getId());
+        plantService.mapSensor(plant.getId(), sensor.getId());
+        plantService.mapSensor(plant.getId(), sensor.getId());
 
         //then
         List<PlantSensorAssignmentEntity> assignments = assignmentsOf(plant, sensor);
         assertEquals(3, assignments.size());
         assertEquals(1, assignments.stream()
-                .filter(assigment -> assigment.validTo() == null)
+                .filter(assigment -> assigment.getValidTo() == null)
                 .count());
     }
 
@@ -104,13 +104,13 @@ class PlantServiceMapSensorH2Test {
         SensorEntity otherSensor = createSensor("device-iso-2", "sensor-other");
 
         //when
-        plantService.mapSensor(otherPlant.id(), sensor.id());
-        plantService.mapSensor(plant.id(), otherSensor.id());
-        plantService.mapSensor(plant.id(), sensor.id());
+        plantService.mapSensor(otherPlant.getId(), sensor.getId());
+        plantService.mapSensor(plant.getId(), otherSensor.getId());
+        plantService.mapSensor(plant.getId(), sensor.getId());
 
         //then
-        assertNull(assignmentsOf(otherPlant, sensor).getFirst().validTo());
-        assertNull(assignmentsOf(plant, otherSensor).getFirst().validTo());
+        assertNull(assignmentsOf(otherPlant, sensor).getFirst().getValidTo());
+        assertNull(assignmentsOf(plant, otherSensor).getFirst().getValidTo());
         assertEquals(1, assignmentsOf(plant, sensor).size());
     }
 
@@ -121,7 +121,7 @@ class PlantServiceMapSensorH2Test {
         long before = assignmentRepository.count();
 
         //when
-        assertThrows(NoSuchElementException.class, () -> plantService.mapSensor(-1L, sensor.id()));
+        assertThrows(NoSuchElementException.class, () -> plantService.mapSensor(-1L, sensor.getId()));
 
         //then
         assertEquals(before, assignmentRepository.count());
@@ -134,7 +134,7 @@ class PlantServiceMapSensorH2Test {
         long before = assignmentRepository.count();
 
         //when
-        assertThrows(NoSuchElementException.class, () -> plantService.mapSensor(plant.id(), -1L));
+        assertThrows(NoSuchElementException.class, () -> plantService.mapSensor(plant.getId(), -1L));
 
         //then
         assertEquals(before, assignmentRepository.count());
@@ -145,16 +145,16 @@ class PlantServiceMapSensorH2Test {
         //given
         PlantEntity plant = plantRepository.save(new PlantEntity("plant-unmap"));
         SensorEntity sensor = createSensor("device-unmap", "sensor-unmap");
-        plantService.mapSensor(plant.id(), sensor.id());
+        plantService.mapSensor(plant.getId(), sensor.getId());
 
         //when
-        plantService.unmapSensor(plant.id(), sensor.id());
+        plantService.unmapSensor(plant.getId(), sensor.getId());
 
         //then
         List<PlantSensorAssignmentEntity> assignments = assignmentsOf(plant, sensor);
         assertEquals(1, assignments.size());
-        assertNotNull(assignments.getFirst().validTo());
-        assertFalse(assignments.getFirst().validTo().isBefore(assignments.getFirst().validFrom()));
+        assertNotNull(assignments.getFirst().getValidTo());
+        assertFalse(assignments.getFirst().getValidTo().isBefore(assignments.getFirst().getValidFrom()));
     }
 
     @Test
@@ -164,7 +164,7 @@ class PlantServiceMapSensorH2Test {
         SensorEntity sensor = createSensor("device-unmap-none", "sensor-unmap-none");
 
         //when
-        plantService.unmapSensor(plant.id(), sensor.id());
+        plantService.unmapSensor(plant.getId(), sensor.getId());
 
         //then
         assertTrue(assignmentsOf(plant, sensor).isEmpty());
@@ -175,17 +175,17 @@ class PlantServiceMapSensorH2Test {
         //given
         PlantEntity plant = plantRepository.save(new PlantEntity("plant-unmap-twice"));
         SensorEntity sensor = createSensor("device-unmap-twice", "sensor-unmap-twice");
-        plantService.mapSensor(plant.id(), sensor.id());
-        plantService.unmapSensor(plant.id(), sensor.id());
-        var closedAt = assignmentsOf(plant, sensor).getFirst().validTo();
+        plantService.mapSensor(plant.getId(), sensor.getId());
+        plantService.unmapSensor(plant.getId(), sensor.getId());
+        var closedAt = assignmentsOf(plant, sensor).getFirst().getValidTo();
 
         //when
-        plantService.unmapSensor(plant.id(), sensor.id());
+        plantService.unmapSensor(plant.getId(), sensor.getId());
 
         //then
         List<PlantSensorAssignmentEntity> assignments = assignmentsOf(plant, sensor);
         assertEquals(1, assignments.size());
-        assertEquals(closedAt, assignments.getFirst().validTo());
+        assertEquals(closedAt, assignments.getFirst().getValidTo());
     }
 
     @Test
@@ -193,16 +193,16 @@ class PlantServiceMapSensorH2Test {
         //given
         PlantEntity plant = plantRepository.save(new PlantEntity("plant-unmap-remap"));
         SensorEntity sensor = createSensor("device-unmap-remap", "sensor-unmap-remap");
-        plantService.mapSensor(plant.id(), sensor.id());
-        plantService.mapSensor(plant.id(), sensor.id());
+        plantService.mapSensor(plant.getId(), sensor.getId());
+        plantService.mapSensor(plant.getId(), sensor.getId());
 
         //when
-        plantService.unmapSensor(plant.id(), sensor.id());
+        plantService.unmapSensor(plant.getId(), sensor.getId());
 
         //then
         List<PlantSensorAssignmentEntity> assignments = assignmentsOf(plant, sensor);
         assertEquals(2, assignments.size());
-        assertTrue(assignments.stream().allMatch(assignment -> assignment.validTo() != null));
+        assertTrue(assignments.stream().allMatch(assignment -> assignment.getValidTo() != null));
     }
 
     @Test
@@ -212,17 +212,17 @@ class PlantServiceMapSensorH2Test {
         PlantEntity otherPlant = plantRepository.save(new PlantEntity("plant-unmap-other"));
         SensorEntity sensor = createSensor("device-unmap-iso", "sensor-unmap-main");
         SensorEntity otherSensor = createSensor("device-unmap-iso-2", "sensor-unmap-other");
-        plantService.mapSensor(plant.id(), sensor.id());
-        plantService.mapSensor(otherPlant.id(), sensor.id());
-        plantService.mapSensor(plant.id(), otherSensor.id());
+        plantService.mapSensor(plant.getId(), sensor.getId());
+        plantService.mapSensor(otherPlant.getId(), sensor.getId());
+        plantService.mapSensor(plant.getId(), otherSensor.getId());
 
         //when
-        plantService.unmapSensor(plant.id(), sensor.id());
+        plantService.unmapSensor(plant.getId(), sensor.getId());
 
         //then
-        assertNotNull(assignmentsOf(plant, sensor).getFirst().validTo());
-        assertNull(assignmentsOf(otherPlant, sensor).getFirst().validTo());
-        assertNull(assignmentsOf(plant, otherSensor).getFirst().validTo());
+        assertNotNull(assignmentsOf(plant, sensor).getFirst().getValidTo());
+        assertNull(assignmentsOf(otherPlant, sensor).getFirst().getValidTo());
+        assertNull(assignmentsOf(plant, otherSensor).getFirst().getValidTo());
     }
 
     @Test
@@ -231,7 +231,7 @@ class PlantServiceMapSensorH2Test {
         SensorEntity sensor = createSensor("device-unmap-no-plant", "sensor-unmap-no-plant");
 
         //when / then
-        assertThrows(NoSuchElementException.class, () -> plantService.unmapSensor(-1L, sensor.id()));
+        assertThrows(NoSuchElementException.class, () -> plantService.unmapSensor(-1L, sensor.getId()));
     }
 
     @Test
@@ -240,7 +240,7 @@ class PlantServiceMapSensorH2Test {
         PlantEntity plant = plantRepository.save(new PlantEntity("plant-unmap-no-sensor"));
 
         //when / then
-        assertThrows(NoSuchElementException.class, () -> plantService.unmapSensor(plant.id(), -1L));
+        assertThrows(NoSuchElementException.class, () -> plantService.unmapSensor(plant.getId(), -1L));
     }
 
     private SensorEntity createSensor(String deviceKey, String sensorKey) {

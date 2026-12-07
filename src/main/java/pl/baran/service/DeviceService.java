@@ -49,7 +49,8 @@ public class DeviceService {
             SensorEntity sensorEntity = sensorRepository.findByDeviceAndSensorKey(deviceEntity, sensorDto.sensorId())
                     .orElseGet(() -> new SensorEntity(deviceEntity, sensorDto.sensorId(), sensorDto.sensorType()));
 
-            sensorRepository.save(sensorEntity.withSensorType(sensorDto.sensorType()));
+            sensorEntity.setSensorType(sensorDto.sensorType());
+            sensorRepository.save(sensorEntity);
         }
     }
 
@@ -85,26 +86,26 @@ public class DeviceService {
 
         for (DeviceEntity device : devices) {
             List<SensorEntity> sensors = sensorRepository.findByDevice(device);
-            sensorsByDevice.put(device.id(), sensors);
-            sensors.forEach(sensor -> sensorIds.add(sensor.id()));
+            sensorsByDevice.put(device.getId(), sensors);
+            sensors.forEach(sensor -> sensorIds.add(sensor.getId()));
         }
 
         Map<Long, LatestReadingResponse> latestReadings = telemetryService.findLatestReadings(sensorIds);
 
         return devices.stream()
-                .map(device -> mapToDeviceResponse(device, sensorsByDevice.get(device.id()), latestReadings))
+                .map(device -> mapToDeviceResponse(device, sensorsByDevice.get(device.getId()), latestReadings))
                 .toList();
     }
 
     private static @NonNull DeviceResponse mapToDeviceResponse(DeviceEntity device, List<SensorEntity> sensorsByDevice, Map<Long, LatestReadingResponse> latestReadings) {
-        return new DeviceResponse(device.id(),
-                device.deviceKey(),
+        return new DeviceResponse(device.getId(),
+                device.getDeviceKey(),
                 sensorsByDevice.stream()
-                        .map(sensor -> mapToSensorResponse(sensor, latestReadings.get(sensor.id())))
+                        .map(sensor -> mapToSensorResponse(sensor, latestReadings.get(sensor.getId())))
                         .toList());
     }
 
     private static @NonNull SensorResponse mapToSensorResponse(SensorEntity sensor, LatestReadingResponse latestReading) {
-        return new SensorResponse(sensor.id(), sensor.sensorKey(), sensor.sensorType(), latestReading);
+        return new SensorResponse(sensor.getId(), sensor.getSensorKey(), sensor.getSensorType(), latestReading);
     }
 }

@@ -61,9 +61,9 @@ class DeviceServiceListDevicesH2Test {
         //then
         assertEquals(2, response.sensors().size());
         assertTrue(response.sensors().contains(
-                new SensorResponse(moisture.id(), "moisture-1", SensorType.SOIL_MOISTURE, null)));
+                new SensorResponse(moisture.getId(), "moisture-1", SensorType.SOIL_MOISTURE, null)));
         assertTrue(response.sensors().contains(
-                new SensorResponse(second.id(), "moisture-2", SensorType.SOIL_MOISTURE, null)));
+                new SensorResponse(second.getId(), "moisture-2", SensorType.SOIL_MOISTURE, null)));
     }
 
     @Test
@@ -79,8 +79,8 @@ class DeviceServiceListDevicesH2Test {
         List<DeviceResponse> responses = deviceService.listDevices();
 
         //then
-        assertEquals(List.of(sensorA.id()), sensorIds(findResponse(responses, deviceA)));
-        assertEquals(List.of(sensorB.id()), sensorIds(findResponse(responses, deviceB)));
+        assertEquals(List.of(sensorA.getId()), sensorIds(findResponse(responses, deviceA)));
+        assertEquals(List.of(sensorB.getId()), sensorIds(findResponse(responses, deviceB)));
         assertTrue(findResponse(responses, deviceC).sensors().isEmpty());
     }
 
@@ -116,8 +116,8 @@ class DeviceServiceListDevicesH2Test {
         DeviceResponse response = findResponse(deviceService.listDevices(), device);
 
         //then
-        SensorResponse withReading = response.sensors().stream().filter(s -> s.id().equals(sensor.id())).findFirst().orElseThrow();
-        SensorResponse without = response.sensors().stream().filter(s -> s.id().equals(noReadings.id())).findFirst().orElseThrow();
+        SensorResponse withReading = response.sensors().stream().filter(s -> s.id().equals(sensor.getId())).findFirst().orElseThrow();
+        SensorResponse without = response.sensors().stream().filter(s -> s.id().equals(noReadings.getId())).findFirst().orElseThrow();
         assertEquals(30.0, withReading.latestReading().value());
         assertEquals(now, withReading.latestReading().recordedAt());
         assertNull(without.latestReading());
@@ -125,7 +125,7 @@ class DeviceServiceListDevicesH2Test {
 
     private DeviceResponse findResponse(List<DeviceResponse> responses, DeviceEntity device) {
         return responses.stream()
-                .filter(response -> response.id().equals(device.id()))
+                .filter(response -> response.id().equals(device.getId()))
                 .findFirst()
                 .orElseThrow();
     }

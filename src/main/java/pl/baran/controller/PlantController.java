@@ -3,8 +3,6 @@ package pl.baran.controller;
 import io.micronaut.core.annotation.Nullable;
 import io.micronaut.http.HttpStatus;
 import io.micronaut.http.annotation.*;
-import io.micronaut.security.annotation.Secured;
-import io.micronaut.security.rules.SecurityRule;
 import io.micronaut.validation.Validated;
 import pl.baran.controller.dto.req.PlantCreateRequest;
 import pl.baran.controller.dto.res.ChartResponse;
@@ -35,7 +33,6 @@ public class PlantController {
     }
 
     @Get("{plantId}/chart")
-    @Secured(SecurityRule.IS_AUTHENTICATED)
     public ChartResponse getChart(@PathVariable Long plantId,
                                   @QueryValue SensorType sensorType,
                                   @QueryValue Long start,

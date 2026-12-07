@@ -6,26 +6,75 @@ import io.micronaut.data.annotation.*;
 import java.time.Instant;
 
 @MappedEntity("plant_sensor_assignments")
-public record PlantSensorAssignmentEntity(
-        @Nullable @Id @GeneratedValue(GeneratedValue.Type.AUTO)
-        Long id,
+public class PlantSensorAssignmentEntity {
 
-        @Relation(Relation.Kind.MANY_TO_ONE)
-        @MappedProperty("plant_id")
-        PlantEntity plant,
+    @Nullable
+    @Id
+    @GeneratedValue(GeneratedValue.Type.AUTO)
+    private Long id;
 
-        @Relation(Relation.Kind.MANY_TO_ONE)
-        @MappedProperty("sensor_id")
-        SensorEntity sensor,
+    @Relation(Relation.Kind.MANY_TO_ONE)
+    @MappedProperty("plant_id")
+    private PlantEntity plant;
 
-        @MappedProperty("valid_from")
-        Instant validFrom,
+    @Relation(Relation.Kind.MANY_TO_ONE)
+    @MappedProperty("sensor_id")
+    private SensorEntity sensor;
 
-        @Nullable @MappedProperty("valid_to")
-        Instant validTo
-) {
+    @MappedProperty("valid_from")
+    private Instant validFrom;
+
+    @Nullable
+    @MappedProperty("valid_to")
+    private Instant validTo;
+
+    public PlantSensorAssignmentEntity() {
+    }
 
     public PlantSensorAssignmentEntity(PlantEntity plant, SensorEntity sensor, Instant validFrom, @Nullable Instant validTo) {
-        this(null, plant, sensor, validFrom, validTo);
+        this.plant = plant;
+        this.sensor = sensor;
+        this.validFrom = validFrom;
+        this.validTo = validTo;
+    }
+
+    public @Nullable Long getId() {
+        return id;
+    }
+
+    public void setId(@Nullable Long id) {
+        this.id = id;
+    }
+
+    public PlantEntity getPlant() {
+        return plant;
+    }
+
+    public void setPlant(PlantEntity plant) {
+        this.plant = plant;
+    }
+
+    public SensorEntity getSensor() {
+        return sensor;
+    }
+
+    public void setSensor(SensorEntity sensor) {
+        this.sensor = sensor;
+    }
+
+    public Instant getValidFrom() {
+        return validFrom;
+    }
+
+    public void setValidFrom(Instant validFrom) {
+        this.validFrom = validFrom;
+    }
+
+    public @Nullable Instant getValidTo() {
+        return validTo;
+    }
+
+    public void setValidTo(@Nullable Instant validTo) {
+        this.validTo = validTo;
     }
 }
