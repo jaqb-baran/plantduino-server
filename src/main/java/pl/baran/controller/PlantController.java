@@ -4,6 +4,7 @@ import io.micronaut.core.annotation.Nullable;
 import io.micronaut.http.HttpStatus;
 import io.micronaut.http.annotation.*;
 import io.micronaut.validation.Validated;
+import jakarta.validation.Valid;
 import pl.baran.controller.dto.req.PlantCreateRequest;
 import pl.baran.controller.dto.res.ChartResponse;
 import pl.baran.controller.dto.res.PlantResponse;
@@ -46,8 +47,8 @@ public class PlantController {
 
     @Post
     @Status(HttpStatus.CREATED)
-    public void createPlant(@Body PlantCreateRequest plantRequest) {
-        plantService.createPlant(plantRequest);
+    public PlantResponse createPlant(@Valid @Body PlantCreateRequest plantRequest) {
+        return plantService.createPlant(plantRequest);
     }
 
     @Delete("{plantId}")

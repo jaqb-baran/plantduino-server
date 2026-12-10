@@ -80,8 +80,9 @@ public class PlantService {
                 .toList();
     }
 
-    public void createPlant(PlantCreateRequest plantRequest) {
-        plantRepository.save(new PlantEntity(plantRequest.plantName()));
+    public PlantResponse createPlant(PlantCreateRequest plantRequest) {
+        PlantEntity plant = plantRepository.save(new PlantEntity(plantRequest.plantName()));
+        return new PlantResponse(plant.getId(), plant.getName(), List.of());
     }
 
     public void deletePlant(Long plantId) {
