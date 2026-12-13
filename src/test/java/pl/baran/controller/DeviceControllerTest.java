@@ -49,4 +49,13 @@ class DeviceControllerTest {
         verify(deviceService).registerDevice("device-1",
                 List.of(new SensorRegistrationDto("moisture_plant_1", SensorType.fromString("soil_moisture"))));
     }
+
+    @Test
+    void registerFromText_parsesLinesAndDelegatesToDeviceService() {
+        deviceController.registerFromText("device-1", "SOIL_MOISTURE:fikus\nsoil_moisture:sterlicja\n");
+
+        verify(deviceService).registerDevice("device-1", List.of(
+                new SensorRegistrationDto("fikus", SensorType.SOIL_MOISTURE),
+                new SensorRegistrationDto("sterlicja", SensorType.SOIL_MOISTURE)));
+    }
 }

@@ -5,6 +5,10 @@ import io.micronaut.http.annotation.*;
 import io.micronaut.validation.Validated;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import pl.baran.service.SensorRegistrationPayloadParser;
+import pl.baran.validation.Identifiers;
 import pl.baran.controller.dto.res.DeviceResponse;
 import pl.baran.domain.dto.SensorRegistrationDto;
 import pl.baran.domain.shared.SensorType;
@@ -34,6 +38,15 @@ public class DeviceController {
                 .stream()
                 .map(sensor -> new SensorRegistrationDto(sensor.sensorId(), SensorType.fromString(sensor.sensorType())))
                 .toList());
+    }
+
+    @Post(value = "/{deviceKey}/register")
+    @Consumes(MediaType.TEXT_PLAIN)
+    @Produces(MediaType.TEXT_PLAIN)
+    public String registerFromText(@PathVariable @NotBlank @Size(max = Identifiers.MAX_LENGTH) @Pattern(regexp = Identifiers.ID_PATTERN) String deviceKey,
+                                   @Body String payload) {
+        deviceService.registerDevice(deviceKey, SensorRegistrationPayloadParser.parse(payload));
+        return "OK";
     }
 
     @Post(value = "/{deviceKey}/telemetry")
