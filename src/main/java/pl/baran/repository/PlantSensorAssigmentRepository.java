@@ -17,5 +17,7 @@ public interface PlantSensorAssigmentRepository extends CrudRepository<PlantSens
     @Join("sensor.device")
     List<PlantSensorAssignmentEntity> findByPlantId(Long plantId);
 
+    void deleteByPlantId(Long plantId);
+
     void updateValidToByPlantIdAndSensorIdAndValidToIsNull(Long plantId, Long sensorId, Instant validTo);
 }

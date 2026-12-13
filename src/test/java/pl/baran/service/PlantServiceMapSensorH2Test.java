@@ -57,6 +57,21 @@ class PlantServiceMapSensorH2Test {
     }
 
     @Test
+    void deletePlant_removesPlantTogetherWithItsAssignments() {
+        //given
+        PlantEntity plant = plantRepository.save(new PlantEntity("plant-delete"));
+        SensorEntity sensor = createSensor("device-delete", "sensor-delete");
+        plantService.mapSensor(plant.getId(), sensor.getId());
+
+        //when
+        plantService.deletePlant(plant.getId());
+
+        //then
+        assertTrue(plantRepository.findById(plant.getId()).isEmpty());
+        assertTrue(assignmentsOf(plant, sensor).isEmpty());
+    }
+
+    @Test
     void mapSensor_calledAgain_closesPreviousAssignmentAndOpensNewOne() {
         //given
         PlantEntity plant = plantRepository.save(new PlantEntity("plant-remap"));

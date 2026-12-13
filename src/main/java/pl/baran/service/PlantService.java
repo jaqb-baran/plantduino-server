@@ -85,7 +85,9 @@ public class PlantService {
         return new PlantResponse(plant.getId(), plant.getName(), List.of());
     }
 
+    @Transactional
     public void deletePlant(Long plantId) {
+        plantSensorAssigmentRepository.deleteByPlantId(plantId);
         plantRepository.deleteById(plantId);
     }
 
