@@ -1,5 +1,6 @@
 package pl.baran.service.chart;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -37,12 +38,20 @@ public final class TimeSlots {
         if (slotCount == 0) {
             return List.of(start);
         }
+
         double stepMillis = (double) rangeMillis / (slotCount);
 
         Stream<Instant> beforeStop = IntStream.range(0, slotCount)
                 .mapToObj(slot -> start.plusMillis(Math.round(slot * stepMillis)));
 
         return Stream.concat(beforeStop, Stream.of(stop)).toList();
+    }
+
+    /**
+     * The midpoint belongs to the later slot.
+     */
+    static Instant boundary(Instant earlier, Instant later) {
+        return earlier.plus(Duration.between(earlier, later).dividedBy(2));
     }
 
     private static int slotCount(long rangeMillis, int maxSlots) {

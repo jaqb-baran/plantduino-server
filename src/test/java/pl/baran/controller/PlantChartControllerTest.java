@@ -26,7 +26,9 @@ import pl.baran.repository.TelemetryReadingRepository;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -123,7 +125,7 @@ class PlantChartControllerTest {
     }
 
     @Test
-    void getChart_requestedResolutionHigherThanAvailable_returnsAllAvailableReadings() {
+    void getChart_requestedResolutionHigherThanAvailable_includesEmptySlots() {
         //given
         SensorEntity sensor = assignedSensor(SensorType.TEMPERATURE, T0.minusSeconds(1000), null);
         saveReadings(sensor, 0, 25, 100);
@@ -132,7 +134,10 @@ class PlantChartControllerTest {
         ChartResponse chart = getChart(T0, T0.plusSeconds(100), 5000, SensorType.TEMPERATURE);
 
         //then
-        assertEquals(List.of(0.0, 25.0, 50.0, 75.0, 100.0), values(chart));
+        assertEquals(5000, chart.points().size());
+        assertEquals(List.of(0.0, 25.0, 50.0, 75.0, 100.0), nonNullValues(chart));
+        assertEquals(T0, chart.points().getFirst().recordedAt());
+        assertEquals(T0.plusSeconds(100), chart.points().getLast().recordedAt());
     }
 
     @Test
@@ -160,7 +165,7 @@ class PlantChartControllerTest {
         ChartResponse chart = get(chartUri(now.minusSeconds(200), null, 10, "temperature"), ChartResponse.class);
 
         //then
-        assertEquals(List.of(1.0, 2.0), values(chart));
+        assertEquals(List.of(1.0, 2.0), nonNullValues(chart));
         assertFalse(chart.stop().isBefore(now));
     }
 
@@ -174,7 +179,8 @@ class PlantChartControllerTest {
         ChartResponse chart = getChart(T0, T0.plusSeconds(100), 1000, SensorType.TEMPERATURE);
 
         //then
-        assertEquals(11, chart.points().size());
+        assertEquals(1000, chart.points().size());
+        assertEquals(11, nonNullValues(chart).size());
         assertEquals(T0, chart.points().getFirst().recordedAt());
         assertEquals(T0.plusSeconds(100), chart.points().getLast().recordedAt());
     }
@@ -192,7 +198,7 @@ class PlantChartControllerTest {
 
         //then
         assertEquals(SensorType.HUMIDITY, chart.sensorType());
-        assertEquals(List.of(60.0), values(chart));
+        assertEquals(List.of(60.0), nonNullValues(chart));
     }
 
     @Test
@@ -211,7 +217,7 @@ class PlantChartControllerTest {
         ChartResponse chart = getChart(T0, T0.plusSeconds(100), 100, SensorType.TEMPERATURE);
 
         //then
-        assertEquals(List.of(1.0), values(chart));
+        assertEquals(List.of(1.0), nonNullValues(chart));
     }
 
     @Test
@@ -227,7 +233,7 @@ class PlantChartControllerTest {
         ChartResponse chart = getChart(T0, T0.plusSeconds(100), 100, SensorType.TEMPERATURE);
 
         //then
-        assertEquals(List.of(1.0, 2.0, 3.0), values(chart));
+        assertEquals(List.of(1.0, 2.0, 3.0), nonNullValues(chart));
     }
 
     @Test
@@ -244,11 +250,11 @@ class PlantChartControllerTest {
         ChartResponse chart = getChart(T0, T0.plusSeconds(100), 100, SensorType.TEMPERATURE);
 
         //then
-        assertEquals(List.of(2.0, 3.0), values(chart));
+        assertEquals(List.of(2.0, 3.0), nonNullValues(chart));
     }
 
     @Test
-    void getChart_noReadings_returnsEmptyPoints() {
+    void getChart_noReadings_returnsNullPointsForTheWholeRange() {
         //given
         assignedSensor(SensorType.TEMPERATURE, T0.minusSeconds(1000), null);
 
@@ -257,7 +263,26 @@ class PlantChartControllerTest {
 
         //then
         assertEquals(plant.getId(), chart.plantId());
-        assertTrue(chart.points().isEmpty());
+        assertEquals(10, chart.points().size());
+        assertTrue(values(chart).stream().allMatch(Objects::isNull));
+        assertEquals(T0, chart.points().getFirst().recordedAt());
+        assertEquals(T0.plusSeconds(100), chart.points().getLast().recordedAt());
+    }
+
+    @Test
+    void getChart_sparseReadings_includeNullValuesAtBothEndsAndInTheMiddle() {
+        SensorEntity sensor = assignedSensor(SensorType.TEMPERATURE, T0.minusSeconds(1000), null);
+        saveReading(sensor, 2.0, 10);
+        saveReading(sensor, 6.0, 30);
+        String uri = chartUri(T0, T0.plusSeconds(40), 5, "TEMPERATURE");
+
+        for (String strategy : List.of("closest", "mean")) {
+            ChartResponse chart = get(uri + "&strategy=" + strategy, ChartResponse.class);
+            assertEquals(Arrays.asList(null, 2.0, null, 6.0, null), values(chart));
+            assertEquals(List.of(T0, T0.plusSeconds(10), T0.plusSeconds(20),
+                    T0.plusSeconds(30), T0.plusSeconds(40)), recordedAt(chart));
+            assertTrue(get(uri + "&strategy=" + strategy, String.class).contains("\"value\":null"));
+        }
     }
 
     @Test
@@ -356,6 +381,10 @@ class PlantChartControllerTest {
 
     private static List<Double> values(ChartResponse chart) {
         return chart.points().stream().map(ChartPointResponse::value).toList();
+    }
+
+    private static List<Double> nonNullValues(ChartResponse chart) {
+        return values(chart).stream().filter(Objects::nonNull).toList();
     }
 
     private static List<Instant> recordedAt(ChartResponse chart) {

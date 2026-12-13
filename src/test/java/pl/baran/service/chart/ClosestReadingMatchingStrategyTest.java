@@ -5,6 +5,7 @@ import pl.baran.domain.dto.SensorReadingPointDto;
 import pl.baran.exception.BadRequesException;
 
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 
@@ -34,25 +35,39 @@ class ClosestReadingMatchingStrategyTest {
     }
 
     @Test
-    void match_readingClosestToManySlotsIsReturnedOnce() {
+    void match_readingsOnBoundaryBelongToLaterSlot() {
         List<Instant> slots = List.of(at(0), at(10), at(20), at(30));
 
         List<SensorReadingPointDto> matched = strategy.match(slots, List.of(reading(1.0, 5), reading(2.0, 28)));
 
-        assertEquals(List.of(1.0, 2.0), values(matched));
+        assertEquals(Arrays.asList(null, 1.0, null, 2.0), values(matched));
+        assertEquals(slots, matched.stream().map(SensorReadingPointDto::recordedAt).toList());
     }
 
     @Test
-    void match_moreSlotsThanReadings_returnsAllReadings() {
+    void match_moreSlotsThanReadings_returnsNullForEmptySlots() {
         List<Instant> slots = List.of(at(0), at(10), at(20), at(30), at(40), at(50));
         List<SensorReadingPointDto> readings = List.of(reading(1.0, 0), reading(2.0, 25), reading(3.0, 50));
 
-        assertEquals(readings, strategy.match(slots, readings));
+        assertEquals(Arrays.asList(1.0, null, null, 2.0, null, 3.0), values(strategy.match(slots, readings)));
     }
 
     @Test
-    void match_noReadings_returnsEmpty() {
-        assertTrue(strategy.match(List.of(at(0), at(10)), List.of()).isEmpty());
+    void match_noReadings_returnsNullForEverySlot() {
+        List<Instant> slots = List.of(at(0), at(10));
+        List<SensorReadingPointDto> matched = strategy.match(slots, List.of());
+        assertEquals(Arrays.asList(null, null), values(matched));
+        assertEquals(slots, matched.stream().map(SensorReadingPointDto::recordedAt).toList());
+    }
+
+    @Test
+    void match_leadingAndTrailingSlotsWithoutReadingsAreNull() {
+        List<Instant> slots = List.of(at(0), at(10), at(20), at(30), at(40));
+
+        List<SensorReadingPointDto> matched = strategy.match(slots, List.of(reading(1.0, 19)));
+
+        assertEquals(Arrays.asList(null, null, 1.0, null, null), values(matched));
+        assertEquals(slots, matched.stream().map(SensorReadingPointDto::recordedAt).toList());
     }
 
     @Test

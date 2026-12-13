@@ -5,14 +5,14 @@ import pl.baran.domain.dto.SensorReadingPointDto;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.*;
-
-import static java.util.Optional.ofNullable;
+import java.util.Iterator;
+import java.util.List;
+import java.util.NavigableMap;
+import java.util.TreeMap;
 
 /**
- * Matches every time slot with the reading closest in time (the earlier one wins a tie).
- * A reading matched by several slots is returned once, so asking for more resolution than the data has
- * simply returns all the readings that are available.
+ * Picks the closest reading within each slot's midpoint-bounded interval (the earlier reading wins a tie).
+ * Empty slots have a null value and points are located at their slots.
  */
 @Singleton
 public class ClosestReadingMatchingStrategy implements ReadingMatchingStrategy {
@@ -26,39 +26,40 @@ public class ClosestReadingMatchingStrategy implements ReadingMatchingStrategy {
 
     @Override
     public List<SensorReadingPointDto> match(List<Instant> slots, Iterator<SensorReadingPointDto> readings) {
-        List<SensorReadingPointDto> matched = new ArrayList<>();
-        if (!readings.hasNext()) {
-            return matched;
-        }
-
-        SensorReadingPointDto closest = readings.next();
-        SensorReadingPointDto upcoming = nextOrNull(readings);
-        SensorReadingPointDto lastAdded = null;
+        NavigableMap<Instant, SlotBucket> buckets = new TreeMap<>();
+        Instant previous = null;
         for (Instant slot : slots) {
-            // slots are ascending, so the closest reading never moves backwards
-            while (isCloserTo(slot, upcoming, closest)) {
-                closest = upcoming;
-                upcoming = nextOrNull(readings);
-            }
-            if (closest != lastAdded) {
-                matched.add(closest);
-                lastAdded = closest;
-            }
+            Instant lowerBoundary = previous == null ? Instant.MIN : TimeSlots.boundary(previous, slot);
+            buckets.put(lowerBoundary, new SlotBucket(slot));
+            previous = slot;
         }
-        return matched;
-    }
-
-    private static SensorReadingPointDto nextOrNull(Iterator<SensorReadingPointDto> readings) {
-        return readings.hasNext() ? readings.next() : null;
-    }
-
-    private static boolean isCloserTo(Instant slot, SensorReadingPointDto candidate, SensorReadingPointDto current) {
-        return ofNullable(candidate)
-                        .map(goodCandidate -> distance(goodCandidate, slot).compareTo(distance(current, slot)) < 0)
-                        .orElse(false);
+        if (buckets.isEmpty()) {
+            return List.of();
+        }
+        readings.forEachRemaining(reading -> buckets.floorEntry(reading.recordedAt()).getValue().add(reading));
+        return buckets.values().stream().map(SlotBucket::point).toList();
     }
 
     private static Duration distance(SensorReadingPointDto reading, Instant slot) {
         return Duration.between(reading.recordedAt(), slot).abs();
+    }
+
+    private static final class SlotBucket {
+        private final Instant slot;
+        private SensorReadingPointDto closest;
+
+        private SlotBucket(Instant slot) {
+            this.slot = slot;
+        }
+
+        void add(SensorReadingPointDto reading) {
+            if (closest == null || distance(reading, slot).compareTo(distance(closest, slot)) < 0) {
+                closest = reading;
+            }
+        }
+
+        SensorReadingPointDto point() {
+            return new SensorReadingPointDto(closest == null ? null : closest.readingValue(), slot);
+        }
     }
 }

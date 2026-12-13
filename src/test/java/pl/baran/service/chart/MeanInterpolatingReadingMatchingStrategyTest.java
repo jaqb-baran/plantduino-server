@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import pl.baran.domain.dto.SensorReadingPointDto;
 
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -42,7 +43,7 @@ class MeanInterpolatingReadingMatchingStrategyTest {
     }
 
     @Test
-    void match_emptySlotIsPlacedInTheMiddleOfNeighbours() {
+    void match_emptySlotBetweenReadingsIsNull() {
         // given
         List<Instant> slots = List.of(at(0), at(10), at(20));
         List<SensorReadingPointDto> readings = List.of(reading(2.0, 0), reading(6.0, 20));
@@ -52,11 +53,11 @@ class MeanInterpolatingReadingMatchingStrategyTest {
 
         // then
         assertEquals(slots, times(matched));
-        assertEquals(List.of(2.0, 4.0, 6.0), values(matched));
+        assertEquals(Arrays.asList(2.0, null, 6.0), values(matched));
     }
 
     @Test
-    void match_severalEmptySlotsAreInterpolatedLinearly() {
+    void match_severalEmptySlotsAreNull() {
         // given
         List<Instant> slots = List.of(at(0), at(10), at(20), at(30), at(40));
         List<SensorReadingPointDto> readings = List.of(reading(0.0, 0), reading(8.0, 40));
@@ -65,11 +66,11 @@ class MeanInterpolatingReadingMatchingStrategyTest {
         List<SensorReadingPointDto> matched = strategy.match(slots, readings);
 
         // then
-        assertEquals(List.of(0.0, 2.0, 4.0, 6.0, 8.0), values(matched));
+        assertEquals(Arrays.asList(0.0, null, null, null, 8.0), values(matched));
     }
 
     @Test
-    void match_interpolationFollowsSlotTimes() {
+    void match_unevenlySpacedEmptySlotIsNull() {
         // given
         List<Instant> slots = List.of(at(0), at(10), at(40));
         List<SensorReadingPointDto> readings = List.of(reading(0.0, 0), reading(8.0, 40));
@@ -78,11 +79,11 @@ class MeanInterpolatingReadingMatchingStrategyTest {
         List<SensorReadingPointDto> matched = strategy.match(slots, readings);
 
         // then
-        assertEquals(List.of(0.0, 2.0, 8.0), values(matched));
+        assertEquals(Arrays.asList(0.0, null, 8.0), values(matched));
     }
 
     @Test
-    void match_trailingEmptySlotsRepeatTheLastValue() {
+    void match_trailingEmptySlotsAreNull() {
         // given
         List<Instant> slots = List.of(at(0), at(10), at(20), at(30), at(40));
         List<SensorReadingPointDto> readings = List.of(reading(1.0, 0), reading(3.0, 11));
@@ -92,11 +93,11 @@ class MeanInterpolatingReadingMatchingStrategyTest {
 
         // then
         assertEquals(slots, times(matched));
-        assertEquals(List.of(1.0, 3.0, 3.0, 3.0, 3.0), values(matched));
+        assertEquals(Arrays.asList(1.0, 3.0, null, null, null), values(matched));
     }
 
     @Test
-    void match_leadingEmptySlotsAreLeftOut() {
+    void match_leadingAndTrailingEmptySlotsAreNull() {
         // given
         List<Instant> slots = List.of(at(0), at(10), at(20), at(30), at(40));
         List<SensorReadingPointDto> readings = List.of(reading(1.0, 19), reading(3.0, 21));
@@ -105,12 +106,12 @@ class MeanInterpolatingReadingMatchingStrategyTest {
         List<SensorReadingPointDto> matched = strategy.match(slots, readings);
 
         // then
-        assertEquals(List.of(at(20), at(30), at(40)), times(matched));
-        assertEquals(List.of(2.0, 2.0, 2.0), values(matched));
+        assertEquals(slots, times(matched));
+        assertEquals(Arrays.asList(null, null, 2.0, null, null), values(matched));
     }
 
     @Test
-    void match_noReadings_returnsEmpty() {
+    void match_noReadings_returnsNullForEverySlot() {
         // given
         List<Instant> slots = List.of(at(0), at(10));
 
@@ -118,7 +119,8 @@ class MeanInterpolatingReadingMatchingStrategyTest {
         List<SensorReadingPointDto> matched = strategy.match(slots, List.of());
 
         // then
-        assertTrue(matched.isEmpty());
+        assertEquals(slots, times(matched));
+        assertEquals(Arrays.asList(null, null), values(matched));
     }
 
     @Test
@@ -156,7 +158,7 @@ class MeanInterpolatingReadingMatchingStrategyTest {
         List<SensorReadingPointDto> matched = strategy.match(slots, readings.stream().iterator());
 
         // then
-        assertEquals(List.of(2.0, 4.0, 6.0), values(matched));
+        assertEquals(Arrays.asList(2.0, null, 6.0), values(matched));
     }
 
     @Test

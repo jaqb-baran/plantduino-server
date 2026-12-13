@@ -56,4 +56,3 @@
 
 - [Micronaut Security JWT documentation](https://micronaut-projects.github.io/micronaut-security/latest/guide/index.html)
 
-

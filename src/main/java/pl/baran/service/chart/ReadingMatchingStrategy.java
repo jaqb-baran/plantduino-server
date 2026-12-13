@@ -7,7 +7,7 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
- * Picks real readings that represent the calculated chart time slots.
+ * Calculates points representing the chart time slots.
  * Implementations are discovered as beans, so a new strategy only needs to be a {@code @Singleton}
  * with a unique {@link #name()}.
  */
@@ -21,7 +21,7 @@ public interface ReadingMatchingStrategy {
     /**
      * @param slots    time slots in ascending order
      * @param readings real readings in ascending order of {@code recordedAt}, consumed once and lazily
-     * @return matched readings in ascending order, each real reading returned at most once
+     * @return one point per slot, in slot order, with a null value for slots without readings
      */
     List<SensorReadingPointDto> match(List<Instant> slots, Iterator<SensorReadingPointDto> readings);
 
